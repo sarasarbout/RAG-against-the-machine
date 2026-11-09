@@ -1,1 +1,5 @@
 ####  This project has been created as part of the 42 curriculum by 
+
+
+## Resources:
+- https://www.youtube.com/watch?v=_HQ2H_0Ayy0: RAG explained
