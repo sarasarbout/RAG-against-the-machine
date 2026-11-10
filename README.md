@@ -3,3 +3,5 @@
 
 ## Resources:
 - https://www.youtube.com/watch?v=_HQ2H_0Ayy0: RAG explained
+- https://learn.microsoft.com/en-us/training/modules/rag-fundamentals/3-prepare-data?pivots=text: RAG Introduction
+  
