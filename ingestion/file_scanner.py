@@ -1,8 +1,6 @@
 from pathlib import Path
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-path = PROJECT_ROOT / "vllm-0.10.1"
 supported_extensions = [".py", ".md", ".yml", ".yaml"]
 
 def scan_files(path: Path) -> list[Path]:
@@ -16,5 +14,3 @@ def scan_files(path: Path) -> list[Path]:
             discovered_files.append(file_path)
     return discovered_files
 
-
-print(scan_files(path))
