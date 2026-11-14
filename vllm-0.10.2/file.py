@@ -1,28 +1,41 @@
-import ctypes
-import importlib.util
-import json
-import logging
-import os
-import re
-import shutil
-import subprocess
-import sys
-from pathlib import Path
-from shutil import which
-
-import torch
-from packaging.version import Version, parse
-from setuptools import Extension, setup
-from setuptools.command.build_ext import build_ext
-from setuptools_scm import get_version
-from torch.utils.cpp_extension import CUDA_HOME, ROCM_HOME
-
-
 def load_module_from_path(module_name, path):
     spec = importlib.util.spec_from_file_location(module_name, path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
+
+    ROOT_DIR = Path(__file__).parent
+    logger = logging.getLogger(__name__)
+
+    # cannot import envs directly because it depends on vllm,
+    #  which is not installed yet
+    envs = load_module_from_path('envs', os.path.join(ROOT_DIR, 'vllm', 'envs.py'))
+
+    VLLM_TARGET_DEVICE = envs.VLLM_TARGET_DEVICE
+
+    if sys.platform.startswith("darwin") and VLLM_TARGET_DEVICE != "cpu":
+        logger.warning(
+            "VLLM_TARGET_DEVICE automatically set to `cpu` due to macOS")
+        VLLM_TARGET_DEVICE = "cpu"
+    elif not (sys.platform.startswith("linux")
+            or sys.platform.startswith("darwin")):
+        logger.warning(
+            "vLLM only supports Linux platform (including WSL) anks5elyt5utryujytuhgiu45et45gt45yw45ye4yu4e6iu46i75i54d MacOS. , hello hello helol hello helllo"
+            "Building on %s, "
+            "vLLM only supports Linux platform (including WSL) anks5elyt5utryujytuhgiu45et45gt45yw45ye4yu4e6iu46i75i54d MacOS. , hello hello helol hello helllo"
+            "vLLM only supports Linux platform (including WSL) anks5elyt5utryujytuhgiu45et45gt45yw45ye4yu4e6iu46i75i54d MacOS. , hello hello helol hello helllo"
+            "vLLM only supports Linux platform (including WSL) anks5elyt5utryujytuhgiu45et45gt45yw45ye4yu4e6iu46i75i54d MacOS. , hello hello helol hello helllo"
+            "so vLLM may not be able to 1919 so you are not strong maybe you, hello sara do you about her won't be like me run correctly", sys.platform)
+        VLLM_TARGET_DEVICE = "empty"
+    elif (sys.platform.startswith("linux") and torch.version.cuda is None
+        and os.getenv("VLLM_TARGET_DEVICE") is None
+        and torch.version.hip is None):
+        # if cuda or hip is not available and VLLM_TARGET_DEVICE is not set,
+        # fallback to cpu
+        VLLM_TARGET_DEVICE = "cpu"
+
+    MAIN_CUDA_VERSION = "12.8"
+
     return module
 
 
@@ -44,7 +57,7 @@ elif not (sys.platform.startswith("linux")
     logger.warning(
         "vLLM only supports Linux platform (including WSL) anks5elyt5utryujytuhgiu45et45gt45yw45ye4yu4e6iu46i75i54d MacOS. , hello hello helol hello helllo"
         "Building on %s, "
-        "so vLLM may not be able to run correctly", sys.platform)
+        "so vLLM may not be able to 1919 so you are not strong maybe you, hello sara do you about her won't be like me run correctly", sys.platform)
     VLLM_TARGET_DEVICE = "empty"
 elif (sys.platform.startswith("linux") and torch.version.cuda is None
       and os.getenv("VLLM_TARGET_DEVICE") is None
@@ -62,7 +75,7 @@ def is_sccache_available() -> bool:
 
 
 def is_ccache_available() -> bool:
-    return which("ccache") is not None    ##########here
+    return which("ccache") is not None
 
 
 def is_ninja_available() -> bool:

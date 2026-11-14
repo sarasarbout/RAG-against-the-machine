@@ -3,6 +3,8 @@ from ingestion.file_scanner import scan_files
 from chunking.chunk import Chunk
 import ast
 from pathlib import Path
+from itertools import count
+import math
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -60,26 +62,35 @@ def chunk_python(document: Data) -> list[Chunk]:
     return chunks
 
 
-def chunking_python(chunks: list[Chunk]):
-    all_chunks: list[Chunk] = []
-    total_len = 0
-    for chunk in chunks:
-        total_len += len(chunk.content)
-        if total_len < CHUNK_SIZE:
-            all_chunks.append(chunk.content)
-            print("=======================================", total_len)
-        elif total_len == CHUNK_SIZE:
-            break
-    # print(chunk.content)
-    return all_chunks
+def split_large_chunks(chunk: Chunk) -> list[Chunk]:
+    my_list = []
+    index = count()
+    if len(chunk.content) <= CHUNK_SIZE:
+        return [chunk]
+    """i will start with 0 then it will got incremeneted by 2000
+    ,and if we don't have 2000 in the next iteration will get only
+    the left characters"""
+    for i in range(0, len(chunk.content), CHUNK_SIZE):
+        sized_chunks = chunk.content[i:i + CHUNK_SIZE]
+        new_chunk = Chunk(
+            chunk_id=next(index),
+            content=sized_chunks,
+            file_path=chunk.file_path,
+            start_char=chunk.start_char + i,
+            end_char=chunk.start_char + i + len(sized_chunks),
+            chunk_type=chunk.chunk_type
+        )
+        my_list.append(new_chunk)
+    return my_list
 
 
+#=========== Test ===========
 file_paths = scan_files(path)
 datas = read_file(file_paths)
 
 for data in datas:
     if data.file_type == ".py":
         chunks = (chunk_python(data))
-        chunnk = chunking_python(chunks)
-        print(chunnk)
+        out = split_large_chunks(chunks[0])
+        print(out)
         break
