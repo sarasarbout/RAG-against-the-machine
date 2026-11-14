@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "/home/sasarbou/Desktop/rag/vllm-0.10.1"
+    "cmake.sourceDirectory": "/home/sasarbou/Desktop/rag/vllm-0.10.1",
+    "C_Cpp.dimInactiveRegions": true
 }

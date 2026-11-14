@@ -1,20 +1,47 @@
-from ingestion.file_loader import read_file, Data
-from ingestion.file_scanner import scan_files
 from chunking.chunk import Chunk
 import ast
+from ingestion.file_loader import Data, read_file
+from ingestion.file_scanner import scan_files
 from pathlib import Path
 from itertools import count
-import math
-
+import tokenize
+import io
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 path = PROJECT_ROOT / "vllm-0.10.2"
 CHUNK_SIZE = 2000
 
+file = path / "file.py"
+
+
+def extract_comments(document: Data):
+    source_code = document.content
+    lines = source_code.splitlines(keepends=True)
+    comments = []
+    tokens = tokenize.generate_tokens(io.StringIO(source_code).readline)
+    for token in tokens:
+        if token.type == tokenize.COMMENT:
+            start_line = token.start[0]
+            start_column = token.start[1]
+            end_line = token.end[0]
+            end_column = token.end[1]
+            start_char = sum(
+                len(line) for line in lines[:start_line - 1]
+            ) + start_column
+            end_char = sum(
+                len(line) for line in lines[:end_line - 1]
+            ) + end_column
+            comments.append({
+                "content": token.string,
+                "start_char": start_char,
+                "end_char": end_char
+            })
+    return comments
+
 
 def chunk_python(document: Data) -> list[Chunk]:
     if document.file_type != ".py":
-        raise ValueError("Expected a Python document!")
+        raise ValueError("Expecteda Python document!")
 
     source_code = document.content
     tree = ast.parse(source_code)
@@ -63,8 +90,8 @@ def chunk_python(document: Data) -> list[Chunk]:
 
 
 def split_large_chunks(chunk: Chunk) -> list[Chunk]:
-    my_list = []
-    index = count()
+    my_list: list[Chunk] = []
+    index = count(1)
     if len(chunk.content) <= CHUNK_SIZE:
         return [chunk]
     """i will start with 0 then it will got incremeneted by 2000
@@ -84,13 +111,25 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
     return my_list
 
 
-#=========== Test ===========
+# =========== Test ===========
 file_paths = scan_files(path)
 datas = read_file(file_paths)
 
 for data in datas:
     if data.file_type == ".py":
-        chunks = (chunk_python(data))
-        out = split_large_chunks(chunks[0])
-        print(out)
-        break
+
+        comments = extract_comments(data)
+
+        chunks = chunk_python(data)
+
+        final_chunks = []
+
+        for chunk in chunks:
+            out = split_large_chunks(chunk)
+            final_chunks.extend(out)
+
+        # print("FILE:", data.file_path)
+        print("\n================== Processing comments ==================\n")
+        print("COMMENTS:", comments)
+        print("\n================== Porcessing Chunks ======================\n")
+        print("AST CHUNKS:", final_chunks)
