@@ -125,6 +125,12 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
     return my_list
 
 
+def combine_all(comments: list[Chunk], code: list[Chunk]) -> list[Chunk]:
+    combined = comments + code
+    all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
+    return all_chunks
+
+
 # =========== Test ===========
 file_paths = scan_files(path)
 datas = read_file(file_paths)
@@ -140,8 +146,4 @@ for data in datas:
             out = split_large_chunks(chunk)
             final_chunks.extend(out)
 
-        # print("FILE:", data.file_path)
-        print("\n================== Processing comments ==================\n")
-        print("COMMENTS:", comments)
-        print("\n================== Porcessing Chunks ======================\n")
-        print("AST CHUNKS:", final_chunks)
+        print(combine_all(comments, final_chunks))
