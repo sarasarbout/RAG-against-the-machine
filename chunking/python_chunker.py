@@ -7,6 +7,8 @@ from itertools import count
 import tokenize
 import io
 
+indexer = count()
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 path = PROJECT_ROOT / "vllm-0.10.2"
 CHUNK_SIZE = 2000
@@ -14,13 +16,14 @@ CHUNK_SIZE = 2000
 file = path / "file.py"
 
 
-def extract_comments(document: Data):
+def extract_comments(document: Data, chunks: list[Chunk]) -> list[Chunk]:
     source_code = document.content
     lines = source_code.splitlines(keepends=True)
-    comments = []
+    comments: list[Chunk] = []
     tokens = tokenize.generate_tokens(io.StringIO(source_code).readline)
     for token in tokens:
         if token.type == tokenize.COMMENT:
+            is_inside = False
             start_line = token.start[0]
             start_column = token.start[1]
             end_line = token.end[0]
@@ -31,11 +34,23 @@ def extract_comments(document: Data):
             end_char = sum(
                 len(line) for line in lines[:end_line - 1]
             ) + end_column
-            comments.append({
-                "content": token.string,
-                "start_char": start_char,
-                "end_char": end_char
-            })
+            for chunk in chunks:
+                if (
+                    chunk.start_char <= start_char and
+                    chunk.end_char >= end_char
+                ):
+                    is_inside = True
+                    break
+            if not is_inside:
+                comment = Chunk(
+                        chunk_id=next(indexer),
+                        content=token.string,
+                        file_path=document.file_path,
+                        start_char=start_char,
+                        end_char=end_char,
+                        chunk_type="comment"
+                    )
+                comments.append(comment)
     return comments
 
 
@@ -78,7 +93,7 @@ def chunk_python(document: Data) -> list[Chunk]:
         )
     for index, element in enumerate(elements):
         chunk = Chunk(
-            chunk_id=index,
+            chunk_id=next(indexer),
             content=element["content"],
             file_path=document.file_path,
             start_char=element["start_char"],
@@ -91,7 +106,6 @@ def chunk_python(document: Data) -> list[Chunk]:
 
 def split_large_chunks(chunk: Chunk) -> list[Chunk]:
     my_list: list[Chunk] = []
-    index = count(1)
     if len(chunk.content) <= CHUNK_SIZE:
         return [chunk]
     """i will start with 0 then it will got incremeneted by 2000
@@ -100,7 +114,7 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
     for i in range(0, len(chunk.content), CHUNK_SIZE):
         sized_chunks = chunk.content[i:i + CHUNK_SIZE]
         new_chunk = Chunk(
-            chunk_id=next(index),
+            chunk_id=next(indexer),
             content=sized_chunks,
             file_path=chunk.file_path,
             start_char=chunk.start_char + i,
@@ -117,11 +131,9 @@ datas = read_file(file_paths)
 
 for data in datas:
     if data.file_type == ".py":
-
-        comments = extract_comments(data)
-
         chunks = chunk_python(data)
 
+        comments = extract_comments(data, chunks)
         final_chunks = []
 
         for chunk in chunks:
