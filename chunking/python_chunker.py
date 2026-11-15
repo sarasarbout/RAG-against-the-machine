@@ -147,3 +147,5 @@ for data in datas:
             final_chunks.extend(out)
 
         print(combine_all(comments, final_chunks))
+    elif data.file_type == ".md":
+        print(data)

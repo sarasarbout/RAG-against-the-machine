@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-supported_extensions = [".py", ".md", ".yml", ".yaml"]
+supported_extensions = [".py", ".md"]
 
 
 def scan_files(path: Path) -> list[Path]:
