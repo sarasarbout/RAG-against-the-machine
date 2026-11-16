@@ -58,9 +58,3 @@ Please note: **No feature work allowed for cherry picks**. All PRs that are cons
 ### E2E Performance Validation
 
 Before each release, we perform end-to-end performance validation to ensure no regressions are introduced. This validation uses the [vllm-benchmark workflow](https://github.com/pytorch/pytorch-integration-testing/actions/workflows/vllm-benchmark.yml) on PyTorch CI.
-
-**Current Coverage:**
-
-* Models: Llama3, Llama4, and Mixtral
-* Hardware: NVIDIA H100 and AMD MI300x
-* _Note: Coverage may change based on new model releases and hardware availability_

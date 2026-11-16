@@ -16,6 +16,13 @@ class Heading(BaseModel):
     start_char: int
     end_char: int
 
+class Section(BaseModel):
+    title: str
+    level: int
+    content: str
+    start_char: int
+    end_char: int
+
 
 def extract_headings(data: Data) -> list[Heading]:
     source_content = data.content
@@ -107,25 +114,47 @@ def markdown_chunking(datas) -> list[Chunk]:
 
     return sub_chunks
 
+def extract_sections(data: Data, headings: list[Heading]) -> list[Section]:
+    sections = []
 
-# def chunk_parag(headings: list[Heading], contents: list[Chunk]):
-#     sections = []
-#     for i, heading in enumerate(headings):
-#         start = heading.start_char
-#         if i + 1 < len(headings):
-#             end = headings[i + 2] - 1
+    for i, heading in enumerate(headings):
+        start_char = heading.start_char
+        end_char = len(data.content)
+
+        for next_heading in headings[i + 1:]:
+            if next_heading.level <= heading.level:
+                end_char = next_heading.start_char
+                break
+
+        section_content = data.content[start_char:end_char]
+
+        section = Section(
+            title=heading.Heading.strip(),
+            level=heading.level,
+            content=section_content,
+            start_char=start_char,
+            end_char=end_char
+        )
+
+        sections.append(section)
+
+    return sections
+
+def main():
+    file_paths = scan_files(path)
+    datas = read_file(file_paths)
+
+    for data in datas:
+        if data.file_type == ".md":
+            headings = extract_headings(data)
+            sections = extract_sections(data, headings)
+
+            for section in sections:
+                print("TITLE:", section.title)
+                print("START:", section.start_char)
+                print("END:", section.end_char)
+                print("LENGTH:", len(section.content))
+                print("-------------------")
 
 
-file_paths = scan_files(path)
-datas = read_file(file_paths)
-for data in datas:
-    if data.file_type == ".md":
-        headings = (extract_headings(data))
-content = (markdown_chunking(datas))
-# print(content)
-# start, end = chunk_parag(headings, content)
-# print(start, end)
-
-print(content)
-print()
-print(headings)
+main()
