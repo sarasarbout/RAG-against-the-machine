@@ -45,31 +45,32 @@ def extract_headings(data: Data) -> list[Heading]:
                     inside_code_block = False
                     fence_char = None
             elif not inside_code_block:
-                start_char = current_position
                 if (
                     stripped_line.startswith(
                         ("# ", "## ", "### ", "#### ", "##### ", "###### "))):
-                    if line.startswith(level1):
+                    if stripped_line.startswith(level1):
                         heading_level = 1
-                    elif line.startswith(level2):
+                    elif stripped_line.startswith(level2):
                         heading_level = 2
-                    elif line.startswith(level3):
+                    elif stripped_line.startswith(level3):
                         heading_level = 3
-                    elif line.startswith(level4):
+                    elif stripped_line.startswith(level4):
                         heading_level = 4
-                    elif line.startswith(level5):
+                    elif stripped_line.startswith(level5):
                         heading_level = 5
-                    elif line.startswith(level6):
+                    elif stripped_line.startswith(level6):
                         heading_level = 6
                     end_char = start_char + len(line)
                     sub_heading = Heading(
-                        Heading=line,
+                        Heading=stripped_line,
                         level=heading_level,
                         start_char=start_char,
                         end_char=end_char
                     )
                     headings.append(sub_heading)
-                    current_position += len(line)
+                current_position += len(stripped_line)
+            start_char = current_position
+
     return headings
 
 
@@ -107,18 +108,12 @@ def markdown_chunking(datas) -> list[Chunk]:
     return sub_chunks
 
 
-def combine_all(headings: list[Heading], content: list[Chunk]):
-    # well = []
-    # total_len = 0
-    # for c in content:
-    #     total_len += len(c.content)
-    #     well.append(c)
-    # if total_len <= CHUNK_SIZE:
-    #     return well
-    # else:
-    #     print("ggg")
-    all = content + headings
-    return all
+# def chunk_parag(headings: list[Heading], contents: list[Chunk]):
+#     sections = []
+#     for i, heading in enumerate(headings):
+#         start = heading.start_char
+#         if i + 1 < len(headings):
+#             end = headings[i + 2] - 1
 
 
 file_paths = scan_files(path)
@@ -127,5 +122,10 @@ for data in datas:
     if data.file_type == ".md":
         headings = (extract_headings(data))
 content = (markdown_chunking(datas))
+# print(content)
+# start, end = chunk_parag(headings, content)
+# print(start, end)
 
-print(combine_all(headings, content))
+print(content)
+print()
+print(headings)
