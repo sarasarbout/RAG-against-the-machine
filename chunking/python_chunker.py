@@ -12,6 +12,7 @@ indexer = count()
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 path = PROJECT_ROOT / "vllm-0.10.2"
 CHUNK_SIZE = 2000
+OVERLAP_SIZE = 200
 
 file = path / "file.py"
 
@@ -142,7 +143,12 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
         if len(chunk.content) == end:
             offset = end
         else:
-            offset = end - 200
+            offset = end - OVERLAP_SIZE
+        newline_position = chunk.content.rfind("\n", offset, end)
+        if newline_position != -1:
+            offset = newline_position + 1
+        else:
+            offset = offset
 
     return my_list
 
