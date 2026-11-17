@@ -118,15 +118,18 @@ class Markdown:
 
 # ======= Test ========
 def main():
-    file_paths = scan_files(path)
-    datas = read_file(file_paths)
-    obj = Markdown()
+    try:
+        file_paths = scan_files(path)
+        datas = read_file(file_paths)
+        obj = Markdown()
 
-    for data in datas:
-        if data.file_type == ".md":
-            headings = obj.extract_headings(data)
-            sections = obj.extract_sections(data, headings)
+        for data in datas:
+            if data.file_type == ".md":
+                headings = obj.extract_headings(data)
+                sections = obj.extract_sections(data, headings)
 
-    print(obj.split_sections(sections))
+        print(obj.split_sections(sections))
+    except UnboundLocalError as e:
+        print(f"Error : {e}")
 
 main()
