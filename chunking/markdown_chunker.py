@@ -3,8 +3,10 @@ from pathlib import Path
 from ingestion.file_loader import read_file, Data
 from chunking.chunk import Chunk
 from pydantic import BaseModel
+from itertools import count
 
 
+index = count()
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 path = PROJECT_ROOT / "vllm-0.10.2"
 CHUNK_SIZE = 2000
@@ -76,32 +78,33 @@ class Markdown:
                             end_char=end_char
                         )
                         headings.append(sub_heading)
-                    current_position += len(line)
+                current_position += len(line)
                 start_char = current_position
 
         return headings
 
 
     def extract_sections(self, data: Data, headings: list[Heading]) -> list[Section]:
+
         sections: list[Section] = []
 
         for i, heading in enumerate(headings):
+
             start_char = heading.start_char
             end_char = len(data.content)
 
-            for next_heading in headings[i + 1:]:
-                end_char = next_heading.start_char
-                break
+            if i + 1 < len(headings):
+                end_char = headings[i + 1].start_char
 
             section_content = data.content[start_char:end_char]
 
             section = Section(
-                title=heading.Heading.strip(),
+                title=heading.Heading,
                 level=heading.level,
                 content=section_content,
                 start_char=start_char,
                 end_char=end_char
-            ) 
+            )
 
             sections.append(section)
 
@@ -114,22 +117,80 @@ class Markdown:
                 organized.append(section)
         return organized
 
+    def markdown_chunks(
+    self,
+    sections: list[Section],
+    file_path: Path
+) -> list[Chunk]:
+
+        heading_stack = []
+        chunks: list[Chunk] = []
+
+        for section in sections:
+
+            while heading_stack and heading_stack[-1].level >= section.level:
+                heading_stack.pop()
+
+            heading_stack.append(section)
+
+            parent_heading_text = "\n".join(
+                "" * item.level + " " + item.title
+                for item in heading_stack[:-1]
+            )
+
+            if parent_heading_text:
+                enriched_content = parent_heading_text + "\n\n" + section.content
+            else:
+                enriched_content = section.content
+
+            chunk = Chunk(
+                chunk_id=next(index),
+                content=enriched_content,
+                file_path=file_path,
+                start_char=section.start_char,
+                end_char=section.end_char,
+                chunk_type="markdown"
+            )
+
+            chunks.append(chunk)
+
+        return chunks
 
 
 # ======= Test ========
 def main():
-    try:
-        file_paths = scan_files(path)
-        datas = read_file(file_paths)
-        obj = Markdown()
 
-        for data in datas:
-            if data.file_type == ".md":
-                headings = obj.extract_headings(data)
-                sections = obj.extract_sections(data, headings)
+    file_paths = scan_files(path)
+    datas = read_file(file_paths)
 
-        print(obj.split_sections(sections))
-    except UnboundLocalError as e:
-        print(f"Error : {e}")
+    obj = Markdown()
 
-main()
+    all_chunks: list[Chunk] = []
+
+    for data in datas:
+
+        if data.file_type != ".md":
+            continue
+
+        headings = obj.extract_headings(data)
+
+        sections = obj.extract_sections(data, headings)
+
+        sections = obj.split_sections(sections)
+
+        chunks = obj.markdown_chunks(
+            sections,
+            Path(data.file_path)
+        )
+
+        all_chunks.extend(chunks)
+
+    print("\n========== FINAL RESULTS ==========")
+    print(f"Total Markdown chunks: {len(all_chunks)}")
+
+    print(all_chunks)
+
+
+if __name__ == "__main__":
+    main()
+
