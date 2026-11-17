@@ -105,27 +105,46 @@ def chunk_python(document: Data) -> list[Chunk]:
         chunks.append(chunk)
     return chunks
 
-
 def split_large_chunks(chunk: Chunk) -> list[Chunk]:
-    my_list: list[Chunk] = []
     if len(chunk.content) <= CHUNK_SIZE:
         return [chunk]
-    """i will start with 0 then it will got incremeneted by 2000
-    ,and if we don't have 2000 in the next iteration will get only
-    the left characters"""
-    for i in range(0, len(chunk.content), CHUNK_SIZE):
-        sized_chunks = chunk.content[i:i + CHUNK_SIZE]
+
+    my_list: list[Chunk] = []
+    offset = 0
+
+    while offset < len(chunk.content):
+
+        # Maximum possible ending position for this chunk
+        end = min(offset + CHUNK_SIZE, len(chunk.content))
+
+        # If this isn't the last chunk, try to find a newline
+        if end < len(chunk.content):
+            newline_position = chunk.content.rfind("\n", offset, end)
+
+            if newline_position != -1:
+                # Include the newline in the current chunk
+                end = newline_position + 1
+
+        # Extract the content
+        sized_chunk = chunk.content[offset:end]
         new_chunk = Chunk(
             chunk_id=next(indexer),
-            content=sized_chunks,
+            content=sized_chunk,
             file_path=chunk.file_path,
-            start_char=chunk.start_char + i,
-            end_char=chunk.start_char + i + len(sized_chunks),
+            start_char=chunk.start_char + offset,
+            end_char=chunk.start_char + end,
             chunk_type=chunk.chunk_type
         )
-        my_list.append(new_chunk)
-    return my_list
 
+        my_list.append(new_chunk)
+
+        # Continue exactly where the previous chunk stopped
+        if len(chunk.content) == end:
+            offset = end
+        else:
+            offset = end - 200
+
+    return my_list
 
 def combine_all(comments: list[Chunk], code: list[Chunk]) -> list[Chunk]:
     combined = code + comments
