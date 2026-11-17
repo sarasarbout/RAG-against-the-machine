@@ -20,6 +20,7 @@ def extract_comments(document: Data, chunks: list[Chunk]) -> list[Chunk]:
     source_code = document.content
     lines = source_code.splitlines(keepends=True)
     comments: list[Chunk] = []
+    """StringIO is a tool that allows us to work with strings as if they were files"""
     tokens = tokenize.generate_tokens(io.StringIO(source_code).readline)
     for token in tokens:
         if token.type == tokenize.COMMENT:
@@ -28,6 +29,7 @@ def extract_comments(document: Data, chunks: list[Chunk]) -> list[Chunk]:
             start_column = token.start[1]
             end_line = token.end[0]
             end_column = token.end[1]
+            """source_code is a string that start from 0 that's why we use -1"""
             start_char = sum(
                 len(line) for line in lines[:start_line - 1]
             ) + start_column
@@ -56,7 +58,7 @@ def extract_comments(document: Data, chunks: list[Chunk]) -> list[Chunk]:
 
 def chunk_python(document: Data) -> list[Chunk]:
     if document.file_type != ".py":
-        raise ValueError("Expecteda Python document!")
+        raise ValueError("Expected a Python document!")
 
     source_code = document.content
     tree = ast.parse(source_code)
@@ -64,7 +66,7 @@ def chunk_python(document: Data) -> list[Chunk]:
     elements = []
     chunks = []
 
-    """Asynchronous (AsyncFunctionDef) handled as well! ,are the function that
+    """Asynchronous (AsyncFunctionDef are the functions that
     can stops temp waiting for a process to finish until they can run"""
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -126,7 +128,7 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
 
 
 def combine_all(comments: list[Chunk], code: list[Chunk]) -> list[Chunk]:
-    combined = comments + code
+    combined = code + comments
     all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
     return all_chunks
 
