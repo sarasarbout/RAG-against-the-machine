@@ -23,8 +23,8 @@ class Section(BaseModel):
     start_char: int
     end_char: int
 
-class Markdown:
 
+class Markdown:
     def extract_headings(self, data: Data) -> list[Heading]:
         source_content = data.content
         lines = source_content.splitlines(keepends=True)
@@ -82,56 +82,12 @@ class Markdown:
         return headings
 
 
-    def markdown_chunking(self, datas) -> list[Chunk]:
-        sub_chunks: list[Chunk] = []
-        chunk_id = 0
-
-        for data in datas:
-            if data.file_type != ".md":
-                continue
-
-            content = data.content
-            current_position = 0
-
-            while current_position < len(content):
-                start_char = current_position
-                end_char = content.rfind("\n", start_char, start_char + CHUNK_SIZE + 1)
-                if end_char == -1:
-                    end_char = min(start_char + CHUNK_SIZE, len(content))
-                else:
-                    end_char += 1
-                chunk = Chunk(
-                    chunk_id=chunk_id,
-                    content=content[start_char:end_char],
-                    file_path=data.file_path,
-                    start_char=start_char,
-                    end_char=end_char,
-                    chunk_type="markdown"
-                )
-
-                sub_chunks.append(chunk)
-                chunk_id += 1
-                current_position = end_char
-
-        return sub_chunks
-
     def extract_sections(self, data: Data, headings: list[Heading]) -> list[Section]:
         sections: list[Section] = []
 
         for i, heading in enumerate(headings):
             start_char = heading.start_char
             end_char = len(data.content)
-            # if headings[i].level == 1:
-            #     if len() <= CHUNK_SIZE:
-            #         section = Section(
-            #             title=heading.Heading.strip(),
-            #             level=heading.level,
-            #             content=data.content[start_char:end_char],
-            #             start_char=start_char,
-            #             end_char=end_char
-            #         )
-            #         sections.append()
-                
 
             for next_heading in headings[i + 1:]:
                 end_char = next_heading.start_char
@@ -159,6 +115,8 @@ class Markdown:
         return organized
 
 
+
+# ======= Test ========
 def main():
     file_paths = scan_files(path)
     datas = read_file(file_paths)
@@ -168,17 +126,7 @@ def main():
         if data.file_type == ".md":
             headings = obj.extract_headings(data)
             sections = obj.extract_sections(data, headings)
-            # for section in sections:
-            #     print("\n--------------------")
-            #     print("Title:", section.title)
-            #     print("Start:", section.start_char)
-            #     print("End:", section.end_char)
-            #     print("Length:", len(section.content))
-            #     print("First 100 characters:", repr(section.content[:100]))
-            #     print(
-            #         "Matches original:",
-            #         section.content == data.content[section.start_char:section.end_char]
-            #     )
+
     print(obj.split_sections(sections))
 
 main()
