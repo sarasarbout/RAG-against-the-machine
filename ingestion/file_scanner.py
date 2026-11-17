@@ -5,7 +5,8 @@ supported_extensions = [".py", ".md"]
 
 
 def scan_files(path: Path) -> list[Path]:
-    """rglob("*") searches through the folder and its subfolders"""
+    """rglob("*") it's a wildcard(any filename or extension),
+    that searches through the folder and its subfolders"""
     discovered_files: list[Path] = []
     if not path.is_dir():
         raise FileNotFoundError(f"folder not found: {path}")

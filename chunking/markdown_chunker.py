@@ -115,7 +115,7 @@ def markdown_chunking(datas) -> list[Chunk]:
     return sub_chunks
 
 def extract_sections(data: Data, headings: list[Heading]) -> list[Section]:
-    sections = []
+    sections: list[Section] = []
 
     for i, heading in enumerate(headings):
         start_char = heading.start_char
@@ -140,6 +140,14 @@ def extract_sections(data: Data, headings: list[Heading]) -> list[Section]:
 
     return sections
 
+def split_sections(sections: list[Section]):
+    organized = []
+    for section in sections:
+        if len(section.content) <= CHUNK_SIZE:
+            organized.append(section)
+    return organized
+
+
 def main():
     file_paths = scan_files(path)
     datas = read_file(file_paths)
@@ -149,12 +157,12 @@ def main():
             headings = extract_headings(data)
             sections = extract_sections(data, headings)
 
-            for section in sections:
-                print("TITLE:", section.title)
-                print("START:", section.start_char)
-                print("END:", section.end_char)
-                print("LENGTH:", len(section.content))
-                print("-------------------")
-
+            # for section in sections:
+            #     print("TITLE:", section.title)
+            #     print("START:", section.start_char)
+            #     print("END:", section.end_char)
+            #     print("LENGTH:", len(section.content))
+            #     print("-------------------")
+    print(split_sections(sections))
 
 main()
