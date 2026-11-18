@@ -133,7 +133,7 @@ class Markdown:
             heading_stack.append(section)
 
             parent_heading_text = "\n".join(
-                "" * item.level + " " + item.title
+                item.title.strip()
                 for item in heading_stack[:-1]
             )
 
@@ -143,7 +143,7 @@ class Markdown:
                 enriched_content = section.content
 
             chunk = Chunk(
-                chunk_id=next(index),
+                chunk_id=1,
                 content=enriched_content,
                 file_path=file_path,
                 start_char=section.start_char,
@@ -156,40 +156,40 @@ class Markdown:
         return chunks
 
 
-# ======= Test ========
-def main():
+# # ======= Test ========
+# def main():
 
-    file_paths = scan_files(path)
-    datas = read_file(file_paths)
+#     file_paths = scan_files(path)
+#     datas = read_file(file_paths)
 
-    obj = Markdown()
+#     obj = Markdown()
 
-    all_chunks: list[Chunk] = []
+#     all_chunks: list[Chunk] = []
 
-    for data in datas:
+#     for data in datas:
 
-        if data.file_type != ".md":
-            continue
+#         if data.file_type != ".md":
+#             continue
 
-        headings = obj.extract_headings(data)
+#         headings = obj.extract_headings(data)
 
-        sections = obj.extract_sections(data, headings)
+#         sections = obj.extract_sections(data, headings)
 
-        sections = obj.split_sections(sections)
+#         sections = obj.split_sections(sections)
 
-        chunks = obj.markdown_chunks(
-            sections,
-            Path(data.file_path)
-        )
+#         chunks = obj.markdown_chunks(
+#             sections,
+#             Path(data.file_path)
+#         )
 
-        all_chunks.extend(chunks)
+#         all_chunks.extend(chunks)
 
-    print("\n========== FINAL RESULTS ==========")
-    print(f"Total Markdown chunks: {len(all_chunks)}")
+#     print("\n========== FINAL RESULTS ==========")
+#     print(f"Total Markdown chunks: {len(all_chunks)}")
 
-    print(all_chunks)
+#     print(all_chunks)
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()
 

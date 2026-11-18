@@ -127,7 +127,7 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
 
         sized_chunk = chunk.content[offset:end]
         new_chunk = Chunk(
-            chunk_id=next(indexer),
+            chunk_id=1,
             content=sized_chunk,
             file_path=chunk.file_path,
             start_char=chunk.start_char + offset,
@@ -170,15 +170,11 @@ def main():
             for chunk in chunks:
                 out = split_large_chunks(chunk)
                 final_chunks.extend(out)
-
-            all_chunks = (combine_all(comments, final_chunks))
-            for new_id , chunk in enumerate(all_chunks):
-                chunk.chunk_id = new_id
-            print(all_chunks)
+            python_chunks = (combine_all(comments, final_chunks))
         elif data.file_type == ".md":
             obj = Markdown()
 
-            all_chunks: list[Chunk] = []
+            markdown_chunks: list[Chunk] = []
 
             for data in datas:
 
@@ -196,12 +192,12 @@ def main():
                     Path(data.file_path)
                 )
 
-                all_chunks.extend(chunks)
+                markdown_chunks.extend(chunks)
 
-            print("\n========== MARKDOWN ==========")
-            print(f"Total Markdown chunks: {len(all_chunks)}")
-
-            print(all_chunks)
-
+            print("\n========= Everything =========")
+            global_chunks = python_chunks + markdown_chunks
+            for id, chunk in enumerate(global_chunks):
+                chunk.chunk_id = id
+            print(global_chunks)
 if __name__ == "__main__":
     main()
