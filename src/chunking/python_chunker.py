@@ -16,188 +16,188 @@ OVERLAP_SIZE = 200
 
 file = path / "file.py"
 
+class Python():
+    def extract_comments(self, document: Data, chunks: list[Chunk]) -> list[Chunk]:
+        source_code = document.content
+        lines = source_code.splitlines(keepends=True)
+        comments: list[Chunk] = []
+        """StringIO is a tool that allows us to work with strings as if they were files"""
+        tokens = tokenize.generate_tokens(io.StringIO(source_code).readline)
+        for token in tokens:
+            if token.type == tokenize.COMMENT:
+                is_inside = False
+                start_line = token.start[0]
+                start_column = token.start[1]
+                end_line = token.end[0]
+                end_column = token.end[1]
+                """source_code is a string that start from 0 that's why we use -1"""
+                start_char = sum(
+                    len(line) for line in lines[:start_line - 1]
+                ) + start_column
+                end_char = sum(
+                    len(line) for line in lines[:end_line - 1]
+                ) + end_column
+                for chunk in chunks:
+                    if (
+                        chunk.start_char <= start_char and
+                        chunk.end_char >= end_char
+                    ):
+                        is_inside = True
+                        break
+                if not is_inside:
+                    comment = Chunk(
+                            chunk_id=next(indexer),
+                            content=token.string,
+                            file_path=document.file_path,
+                            start_char=start_char,
+                            end_char=end_char,
+                            chunk_type="comment"
+                        )
+                    comments.append(comment)
+        return comments
 
-def extract_comments(document: Data, chunks: list[Chunk]) -> list[Chunk]:
-    source_code = document.content
-    lines = source_code.splitlines(keepends=True)
-    comments: list[Chunk] = []
-    """StringIO is a tool that allows us to work with strings as if they were files"""
-    tokens = tokenize.generate_tokens(io.StringIO(source_code).readline)
-    for token in tokens:
-        if token.type == tokenize.COMMENT:
-            is_inside = False
-            start_line = token.start[0]
-            start_column = token.start[1]
-            end_line = token.end[0]
-            end_column = token.end[1]
-            """source_code is a string that start from 0 that's why we use -1"""
+
+    def chunk_python(self, document: Data) -> list[Chunk]:
+        if document.file_type != ".py":
+            raise ValueError("Expected a Python document!")
+
+        source_code = document.content
+        tree = ast.parse(source_code)
+        lines = source_code.splitlines(keepends=True)
+        elements = []
+        chunks = []
+
+        """Asynchronous (AsyncFunctionDef are the functions that
+        can stops temp waiting for a process to finish until they can run"""
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                element_type = "function"
+            elif isinstance(node, (ast.ClassDef)):
+                element_type = "class"
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                element_type = "import"
+            else:
+                element_type = "other"
+
             start_char = sum(
-                len(line) for line in lines[:start_line - 1]
-            ) + start_column
+                len(line) for line in lines[:node.lineno - 1]
+            )
             end_char = sum(
-                len(line) for line in lines[:end_line - 1]
-            ) + end_column
-            for chunk in chunks:
-                if (
-                    chunk.start_char <= start_char and
-                    chunk.end_char >= end_char
-                ):
-                    is_inside = True
-                    break
-            if not is_inside:
-                comment = Chunk(
-                        chunk_id=next(indexer),
-                        content=token.string,
-                        file_path=document.file_path,
-                        start_char=start_char,
-                        end_char=end_char,
-                        chunk_type="comment"
-                    )
-                comments.append(comment)
-    return comments
+                len(line) for line in lines[:node.end_lineno]
+            )
+            content = source_code[start_char:end_char]
+            elements.append(
+                {
+                    "type": element_type,
+                    "content": content,
+                    "start_char": start_char,
+                    "end_char": end_char
+                }
+            )
+        for index, element in enumerate(elements):
+            chunk = Chunk(
+                chunk_id=index,
+                content=element["content"],
+                file_path=document.file_path,
+                start_char=element["start_char"],
+                end_char=element["end_char"],
+                chunk_type=element["type"]
+            )
+            chunks.append(chunk)
+        return chunks
 
+    def split_large_chunks(self, chunk: Chunk) -> list[Chunk]:
+        if len(chunk.content) <= CHUNK_SIZE:
+            return [chunk]
 
-def chunk_python(document: Data) -> list[Chunk]:
-    if document.file_type != ".py":
-        raise ValueError("Expected a Python document!")
+        my_list: list[Chunk] = []
+        offset = 0
 
-    source_code = document.content
-    tree = ast.parse(source_code)
-    lines = source_code.splitlines(keepends=True)
-    elements = []
-    chunks = []
+        while offset < len(chunk.content):
 
-    """Asynchronous (AsyncFunctionDef are the functions that
-    can stops temp waiting for a process to finish until they can run"""
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            element_type = "function"
-        elif isinstance(node, (ast.ClassDef)):
-            element_type = "class"
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            element_type = "import"
-        else:
-            element_type = "other"
+            end = min(offset + CHUNK_SIZE, len(chunk.content))
 
-        start_char = sum(
-            len(line) for line in lines[:node.lineno - 1]
-        )
-        end_char = sum(
-            len(line) for line in lines[:node.end_lineno]
-        )
-        content = source_code[start_char:end_char]
-        elements.append(
-            {
-                "type": element_type,
-                "content": content,
-                "start_char": start_char,
-                "end_char": end_char
-            }
-        )
-    for index, element in enumerate(elements):
-        chunk = Chunk(
-            chunk_id=next(indexer),
-            content=element["content"],
-            file_path=document.file_path,
-            start_char=element["start_char"],
-            end_char=element["end_char"],
-            chunk_type=element["type"]
-        )
-        chunks.append(chunk)
-    return chunks
+            # If this isn't the last chunk, try to find a newline
+            if end < len(chunk.content):
+                newline_position = chunk.content.rfind("\n", offset, end)
 
-def split_large_chunks(chunk: Chunk) -> list[Chunk]:
-    if len(chunk.content) <= CHUNK_SIZE:
-        return [chunk]
+                if newline_position != -1:
+                    # Include the newline in the current chunk
+                    end = newline_position + 1
 
-    my_list: list[Chunk] = []
-    offset = 0
+            sized_chunk = chunk.content[offset:end]
+            new_chunk = Chunk(
+                chunk_id=1,
+                content=sized_chunk,
+                file_path=chunk.file_path,
+                start_char=chunk.start_char + offset,
+                end_char=chunk.start_char + end,
+                chunk_type=chunk.chunk_type
+            )
 
-    while offset < len(chunk.content):
+            my_list.append(new_chunk)
 
-        end = min(offset + CHUNK_SIZE, len(chunk.content))
-
-        # If this isn't the last chunk, try to find a newline
-        if end < len(chunk.content):
-            newline_position = chunk.content.rfind("\n", offset, end)
-
+            # Continue exactly where the previous chunk stopped
+            if len(chunk.content) == end:
+                break
+            desired_offset = end - OVERLAP_SIZE
+            newline_position = chunk.content.rfind("\n", 0, desired_offset)
             if newline_position != -1:
-                # Include the newline in the current chunk
-                end = newline_position + 1
+                new_offset = newline_position + 1
+            else:
+                new_offset = offset
+            offset = max(offset + 1, new_offset)
 
-        sized_chunk = chunk.content[offset:end]
-        new_chunk = Chunk(
-            chunk_id=1,
-            content=sized_chunk,
-            file_path=chunk.file_path,
-            start_char=chunk.start_char + offset,
-            end_char=chunk.start_char + end,
-            chunk_type=chunk.chunk_type
-        )
+        return my_list
 
-        my_list.append(new_chunk)
-
-        # Continue exactly where the previous chunk stopped
-        if len(chunk.content) == end:
-            break
-        desired_offset = end - OVERLAP_SIZE
-        newline_position = chunk.content.rfind("\n", 0, desired_offset)
-        if newline_position != -1:
-            new_offset = newline_position + 1
-        else:
-            new_offset = offset
-        offset = max(offset + 1, new_offset)
-
-    return my_list
-
-def combine_all(comments: list[Chunk], final_chunks: list[Chunk]) -> list[Chunk]:
-    combined = final_chunks + comments
-    all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
-    return all_chunks
+    def combine_all(self, comments: list[Chunk], final_chunks: list[Chunk]) -> list[Chunk]:
+        combined = final_chunks + comments
+        all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
+        return all_chunks
 
 
-# =========== Test ===========
-def main():
-    file_paths = scan_files(path)
-    datas = read_file(file_paths)
-    for data in datas:
-        if data.file_type == ".py":
-            chunks = chunk_python(data)
 
-            comments = extract_comments(data, chunks)
-            final_chunks = []
+    # =========== Test ===========
+    def main(self):
+        file_paths = scan_files(path)
+        datas = read_file(file_paths)
+        obj1 = Python()
+        for data in datas:
+            if data.file_type == ".py":
+                chunks = obj1.chunk_python(data)
 
-            for chunk in chunks:
-                out = split_large_chunks(chunk)
-                final_chunks.extend(out)
-            python_chunks = (combine_all(comments, final_chunks))
-        elif data.file_type == ".md":
-            obj = Markdown()
+                comments = obj1.extract_comments(data, chunks)
+                final_chunks = []
 
-            markdown_chunks: list[Chunk] = []
+                for chunk in chunks:
+                    out = obj1.split_large_chunks(chunk)
+                    final_chunks.extend(out)
+                python_chunks = (obj1.combine_all(comments, final_chunks))
+            elif data.file_type == ".md":
+                obj2 = Markdown()
 
-            for data in datas:
+                markdown_chunks: list[Chunk] = []
 
-                if data.file_type != ".md":
-                    continue
+                for data in datas:
 
-                headings = obj.extract_headings(data)
+                    if data.file_type != ".md":
+                        continue
 
-                sections = obj.extract_sections(data, headings)
+                    headings = obj2.extract_headings(data)
 
-                sections = obj.split_sections(sections)
+                    sections = obj2.extract_sections(data, headings)
 
-                chunks = obj.markdown_chunks(
-                    sections,
-                    Path(data.file_path)
-                )
+                    sections = obj2.split_sections(sections)
 
-                markdown_chunks.extend(chunks)
+                    chunks = obj2.markdown_chunks(
+                        sections,
+                        Path(data.file_path)
+                    )
 
-            print("\n========= Everything =========")
-            global_chunks = python_chunks + markdown_chunks
-            for id, chunk in enumerate(global_chunks):
-                chunk.chunk_id = id
-            print(global_chunks)
-if __name__ == "__main__":
-    main()
+                    markdown_chunks.extend(chunks)
+
+                print("\n========= Everything =========")
+                global_chunks = python_chunks + markdown_chunks
+                for id, chunk in enumerate(global_chunks):
+                    chunk.chunk_id = id
+        return global_chunks
