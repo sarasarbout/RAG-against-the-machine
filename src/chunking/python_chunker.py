@@ -1,16 +1,16 @@
-from chunking.chunk import Chunk
+from src.chunking.chunk import Chunk
 import ast
-from ingestion.file_loader import Data, read_file
-from ingestion.file_scanner import scan_files
+from src.ingestion.file_loader import Data, read_file
+from src.ingestion.file_scanner import scan_files
 from pathlib import Path
 from itertools import count
 import tokenize
 import io
+from src.chunking.markdown_chunker import Markdown
 
 indexer = count()
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-path = PROJECT_ROOT / "vllm-0.10.2"
+path = Path(__file__).resolve().parents[2] / "vllm-0.10.2"
 CHUNK_SIZE = 2000
 OVERLAP_SIZE = 200
 
@@ -115,7 +115,6 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
 
     while offset < len(chunk.content):
 
-        # Maximum possible ending position for this chunk
         end = min(offset + CHUNK_SIZE, len(chunk.content))
 
         # If this isn't the last chunk, try to find a newline
@@ -126,7 +125,6 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
                 # Include the newline in the current chunk
                 end = newline_position + 1
 
-        # Extract the content
         sized_chunk = chunk.content[offset:end]
         new_chunk = Chunk(
             chunk_id=next(indexer),
@@ -141,14 +139,14 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
 
         # Continue exactly where the previous chunk stopped
         if len(chunk.content) == end:
-            offset = end
-        else:
-            offset = end - OVERLAP_SIZE
-        newline_position = chunk.content.rfind("\n", offset, end)
+            break
+        desired_offset = end - OVERLAP_SIZE
+        newline_position = chunk.content.rfind("\n", 0, desired_offset)
         if newline_position != -1:
-            offset = newline_position + 1
+            new_offset = newline_position + 1
         else:
-            offset = offset
+            new_offset = offset
+        offset = max(offset + 1, new_offset)
 
     return my_list
 
@@ -159,20 +157,48 @@ def combine_all(comments: list[Chunk], code: list[Chunk]) -> list[Chunk]:
 
 
 # =========== Test ===========
-file_paths = scan_files(path)
-datas = read_file(file_paths)
+def main():
+    file_paths = scan_files(path)
+    datas = read_file(file_paths)
+    for data in datas:
+        if data.file_type == ".py":
+            chunks = chunk_python(data)
 
-for data in datas:
-    if data.file_type == ".py":
-        chunks = chunk_python(data)
+            comments = extract_comments(data, chunks)
+            final_chunks = []
 
-        comments = extract_comments(data, chunks)
-        final_chunks = []
+            for chunk in chunks:
+                out = split_large_chunks(chunk)
+                final_chunks.extend(out)
 
-        for chunk in chunks:
-            out = split_large_chunks(chunk)
-            final_chunks.extend(out)
+            print(combine_all(comments, final_chunks))
+        elif data.file_type == ".md":
+            obj = Markdown()
 
-        print(combine_all(comments, final_chunks))
-    elif data.file_type == ".md":
-        print(data)
+            all_chunks: list[Chunk] = []
+
+            for data in datas:
+
+                if data.file_type != ".md":
+                    continue
+
+                headings = obj.extract_headings(data)
+
+                sections = obj.extract_sections(data, headings)
+
+                sections = obj.split_sections(sections)
+
+                chunks = obj.markdown_chunks(
+                    sections,
+                    Path(data.file_path)
+                )
+
+                all_chunks.extend(chunks)
+
+            print("\n========== FINAL RESULTS ==========")
+            print(f"Total Markdown chunks: {len(all_chunks)}")
+
+            print(all_chunks)
+
+if __name__ == "__main__":
+    main()

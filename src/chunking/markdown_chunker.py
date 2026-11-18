@@ -1,14 +1,13 @@
-from ingestion.file_scanner import scan_files
+from src.ingestion.file_scanner import scan_files
 from pathlib import Path
-from ingestion.file_loader import read_file, Data
-from chunking.chunk import Chunk
+from src.ingestion.file_loader import read_file, Data
+from src.chunking.chunk import Chunk
 from pydantic import BaseModel
 from itertools import count
 
 
 index = count()
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-path = PROJECT_ROOT / "vllm-0.10.2"
+path = Path(__file__).resolve().parents[2] / "vllm-0.10.2"
 CHUNK_SIZE = 2000
 
 
