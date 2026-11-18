@@ -174,6 +174,7 @@ def main():
             all_chunks = (combine_all(comments, final_chunks))
             for new_id , chunk in enumerate(all_chunks):
                 chunk.chunk_id = new_id
+            print(all_chunks)
         elif data.file_type == ".md":
             obj = Markdown()
 
