@@ -150,8 +150,8 @@ def split_large_chunks(chunk: Chunk) -> list[Chunk]:
 
     return my_list
 
-def combine_all(comments: list[Chunk], code: list[Chunk]) -> list[Chunk]:
-    combined = code + comments
+def combine_all(comments: list[Chunk], final_chunks: list[Chunk]) -> list[Chunk]:
+    combined = final_chunks + comments
     all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
     return all_chunks
 
@@ -171,7 +171,9 @@ def main():
                 out = split_large_chunks(chunk)
                 final_chunks.extend(out)
 
-            print(combine_all(comments, final_chunks))
+            all_chunks = (combine_all(comments, final_chunks))
+            for new_id , chunk in enumerate(all_chunks):
+                chunk.chunk_id = new_id
         elif data.file_type == ".md":
             obj = Markdown()
 
@@ -195,7 +197,7 @@ def main():
 
                 all_chunks.extend(chunks)
 
-            print("\n========== FINAL RESULTS ==========")
+            print("\n========== MARKDOWN ==========")
             print(f"Total Markdown chunks: {len(all_chunks)}")
 
             print(all_chunks)
