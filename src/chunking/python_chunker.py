@@ -10,7 +10,7 @@ from src.chunking.markdown_chunker import Markdown
 
 indexer = count()
 
-path = Path(__file__).resolve().parents[2] / "vllm-0.10.2"
+path = Path(__file__).resolve().parents[2] / "vllm-0.10.1"
 CHUNK_SIZE = 2000
 OVERLAP_SIZE = 200
 
@@ -157,11 +157,17 @@ class Python():
 
 
 
-    # =========== Test ===========
+        # =========== Test ===========
     def main(self):
         file_paths = scan_files(path)
         datas = read_file(file_paths)
+
         obj1 = Python()
+        obj2 = Markdown()
+
+        python_chunks: list[Chunk] = []
+        markdown_chunks: list[Chunk] = []
+
         for data in datas:
             if data.file_type == ".py":
                 chunks = obj1.chunk_python(data)
@@ -172,32 +178,28 @@ class Python():
                 for chunk in chunks:
                     out = obj1.split_large_chunks(chunk)
                     final_chunks.extend(out)
-                python_chunks = (obj1.combine_all(comments, final_chunks))
+
+                python_chunks.extend(
+                    obj1.combine_all(comments, final_chunks)
+                )
+
             elif data.file_type == ".md":
-                obj2 = Markdown()
+                headings = obj2.extract_headings(data)
+                sections = obj2.extract_sections(data, headings)
+                sections = obj2.split_sections(sections)
 
-                markdown_chunks: list[Chunk] = []
+                chunks = obj2.markdown_chunks(
+                    sections,
+                    Path(data.file_path)
+                )
 
-                for data in datas:
+                markdown_chunks.extend(chunks)
 
-                    if data.file_type != ".md":
-                        continue
+        print("\n========= Everything =========")
 
-                    headings = obj2.extract_headings(data)
+        global_chunks = python_chunks + markdown_chunks
 
-                    sections = obj2.extract_sections(data, headings)
+        for chunk_id, chunk in enumerate(global_chunks):
+            chunk.chunk_id = chunk_id
 
-                    sections = obj2.split_sections(sections)
-
-                    chunks = obj2.markdown_chunks(
-                        sections,
-                        Path(data.file_path)
-                    )
-
-                    markdown_chunks.extend(chunks)
-
-                print("\n========= Everything =========")
-                global_chunks = python_chunks + markdown_chunks
-                for id, chunk in enumerate(global_chunks):
-                    chunk.chunk_id = id
         return global_chunks
