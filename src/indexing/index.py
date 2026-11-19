@@ -42,7 +42,10 @@ class Indexing:
     def calculate_idf(self):
         index_obj = Indexing()
         chunks_df = index_obj.calculate_df()
-        return chunks_df
+        tkhrbi9 = []
+        for word, df in chunks_df.items():
+            tkhrbi9.append(word)
+        return tkhrbi9
 
 def main():
     index_obj = Indexing()
