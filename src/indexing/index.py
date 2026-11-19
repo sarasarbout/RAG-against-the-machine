@@ -1,5 +1,6 @@
 from src.chunking.python_chunker import Python
 import re
+import math
 
 
 obj = Python()
@@ -25,11 +26,11 @@ class Indexing:
                 else:
                     chunk_tokens[word] = 1
             chunks_tf[id] = chunk_tokens
-        return chunks_tf
+        return chunks_tf, chunks
 
     def calculate_df(self):
         index_obj = Indexing()
-        chunks_tf = index_obj.calculate_tf()
+        chunks_tf, chunks = index_obj.calculate_tf()
         chunks_df: dict[str: int] = {}
         for chunk_id, words in chunks_tf.items():
             for word, frequency in words.items():
@@ -37,20 +38,24 @@ class Indexing:
                     chunks_df[word] += 1
                 else:
                     chunks_df[word] = 1
-        return chunks_df
+        return chunks_df, chunks
 
     def calculate_idf(self):
         index_obj = Indexing()
-        chunks_df = index_obj.calculate_df()
-        tkhrbi9 = []
+        chunks_df, chunks = index_obj.calculate_df()
+        chunks_idf: dict[str: int] = {}
+        all_words = []
+        N = len(chunks)
         for word, df in chunks_df.items():
-            tkhrbi9.append(word)
-        return tkhrbi9
+            idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
+            chunks_idf[word] = idf
+        return chunks_idf
+
+    def calculate_bm25_score()
 
 def main():
     index_obj = Indexing()
     print(index_obj.calculate_idf())
-
 
 if __name__ == "__main__":
     main()
