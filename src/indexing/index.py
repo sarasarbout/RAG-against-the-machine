@@ -1,6 +1,7 @@
 from src.chunking.python_chunker import Python
 import re
 import math
+from src.chunking.chunk import Chunk
 
 
 obj = Python()
@@ -8,54 +9,82 @@ obj = Python()
 class Indexing:
     def calculate_tf(self):
         chunks_tf: dict[int, dict[str, int]] = {}
-        words_chunk: list[list[str]] = []
         chunks = obj.main()
+
         for chunk in chunks:
-            source_code = chunk.content
-            lines = source_code.splitlines(keepends=True)
-            chunk_tokens = []
-            for line in lines:
-                tokens = re.findall(r"\b\w+\b", line.lower())
-                chunk_tokens.extend(tokens)
-            words_chunk.append(chunk_tokens)
-        for id, elements in enumerate(words_chunk):
-            chunk_tokens = {}
-            for word in elements:
-                if word in chunk_tokens:
-                    chunk_tokens[word] += 1
+            tokens = re.findall(r"\b\w+\b", chunk.content.lower())
+
+            term_frequencies: dict[str, int] = {}
+
+            for word in tokens:
+                if word in term_frequencies:
+                    term_frequencies[word] += 1
                 else:
-                    chunk_tokens[word] = 1
-            chunks_tf[id] = chunk_tokens
+                    term_frequencies[word] = 1
+
+            chunks_tf[chunk.chunk_id] = term_frequencies
+
         return chunks_tf, chunks
 
-    def calculate_df(self):
-        index_obj = Indexing()
-        chunks_tf, chunks = index_obj.calculate_tf()
-        chunks_df: dict[str: int] = {}
-        for chunk_id, words in chunks_tf.items():
-            for word, frequency in words.items():
+    def calculate_df(self, chunks_tf):
+        chunks_df: dict[str, int] = {}
+
+        for words in chunks_tf.values():
+            for word in words:
                 if word in chunks_df:
                     chunks_df[word] += 1
                 else:
                     chunks_df[word] = 1
-        return chunks_df, chunks
 
-    def calculate_idf(self):
+        return chunks_df
+
+    def calculate_idf(self, chunks_df, N):
         index_obj = Indexing()
-        chunks_df, chunks = index_obj.calculate_df()
         chunks_idf: dict[str: int] = {}
-        all_words = []
-        N = len(chunks)
+        _, chunks = index_obj.calculate_tf()
         for word, df in chunks_df.items():
             idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
             chunks_idf[word] = idf
-        return chunks_idf
+        return chunks_idf, chunks
+    
+    
+    def prepare_statistics(self):
+        chunks_tf, chunks = self.calculate_tf()
 
-    def calculate_bm25_score()
+        chunks_df = self.calculate_df(chunks_tf)
+
+        N = len(chunks)
+
+        chunks_idf = self.calculate_idf(chunks_df, N)
+
+        chunks_len: dict[int, int] = {}
+        total_len = 0
+
+        for chunk in chunks:
+            tokens = re.findall(r"\b\w+\b", chunk.content.lower())
+            chunk_length = len(tokens)
+
+            chunks_len[chunk.chunk_id] = chunk_length
+            total_len += chunk_length
+
+        avg_len = total_len / N if N else 0
+
+        return chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+
+
+    # def calculate_bm25_score(self, chunks: list[Chunk]):
+        
+
 
 def main():
     index_obj = Indexing()
-    print(index_obj.calculate_idf())
+    # _, chunks = (index_obj.calculate_tf())
+    chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = index_obj.prepare_statistics()
+    print(f"TF of each word in the chunk: {chunks_tf}\n")
+    print(f"df of each token in the chunks: {chunks_df}\n")
+    print(f"rarity of each word over the chunks {chunks_idf}\n")
+    print(f"Average length of the chunks {avg_len}\n")
+    print(f"the length of each chunk {chunks_len}\n")
 
 if __name__ == "__main__":
     main()

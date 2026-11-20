@@ -10,7 +10,7 @@ from src.chunking.markdown_chunker import Markdown
 
 indexer = count()
 
-path = Path(__file__).resolve().parents[2] / "vllm-0.10.1"
+path = Path(__file__).resolve().parents[2] / "vllm-0.10.2"
 CHUNK_SIZE = 2000
 OVERLAP_SIZE = 200
 
@@ -194,9 +194,6 @@ class Python():
                 )
 
                 markdown_chunks.extend(chunks)
-
-        print("\n========= Everything =========")
-
         global_chunks = python_chunks + markdown_chunks
 
         for chunk_id, chunk in enumerate(global_chunks):
