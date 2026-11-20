@@ -1,6 +1,5 @@
-from src.ingestion.file_scanner import scan_files
 from pathlib import Path
-from src.ingestion.file_loader import read_file, Data
+from src.ingestion.file_loader import Data
 from src.chunking.chunk import Chunk
 from pydantic import BaseModel
 from itertools import count
@@ -25,7 +24,7 @@ class Section(BaseModel):
     end_char: int
 
 
-class Markdown:
+class MarkdownChunker:
     def extract_headings(self, data: Data) -> list[Heading]:
         source_content = data.content
         lines = source_content.splitlines(keepends=True)
@@ -156,6 +155,9 @@ class Markdown:
         return chunks
 
 
+Markdown = MarkdownChunker
+
+
 # # ======= Test ========
 # def main():
 
@@ -192,4 +194,3 @@ class Markdown:
 
 # if __name__ == "__main__":
 #     main()
-

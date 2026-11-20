@@ -1,12 +1,12 @@
 from src.chunking.chunk import Chunk
 import ast
-from src.ingestion.file_loader import Data, read_file
-from src.ingestion.file_scanner import scan_files
+from src.ingestion.file_loader import Data, FileLoader
+from src.ingestion.file_scanner import FileScanner
 from pathlib import Path
 from itertools import count
 import tokenize
 import io
-from src.chunking.markdown_chunker import Markdown
+from src.chunking.markdown_chunker import MarkdownChunker
 
 indexer = count()
 
@@ -16,7 +16,7 @@ OVERLAP_SIZE = 200
 
 file = path / "file.py"
 
-class Python():
+class PythonChunker:
     def extract_comments(self, document: Data, chunks: list[Chunk]) -> list[Chunk]:
         source_code = document.content
         lines = source_code.splitlines(keepends=True)
@@ -159,11 +159,11 @@ class Python():
 
         # =========== Test ===========
     def main(self):
-        file_paths = scan_files(path)
-        datas = read_file(file_paths)
+        file_paths = FileScanner().scan_files(path)
+        datas = FileLoader().read_file(file_paths)
 
-        obj1 = Python()
-        obj2 = Markdown()
+        obj1 = PythonChunker()
+        obj2 = MarkdownChunker()
 
         python_chunks: list[Chunk] = []
         markdown_chunks: list[Chunk] = []
@@ -200,3 +200,6 @@ class Python():
             chunk.chunk_id = chunk_id
 
         return global_chunks
+
+
+Python = PythonChunker
