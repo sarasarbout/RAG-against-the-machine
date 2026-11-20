@@ -73,8 +73,18 @@ class Indexing:
 
 
     # def calculate_bm25_score(self, chunks: list[Chunk]):
-        
-
+    #     obj = Indexing()
+    #     chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = obj.prepare_statistics()
+    #     query = "How does PagedAttention manage memory?"
+    #     tokens = re.findall(f"\b\w+\b", query.lower())
+    #     bm25_scores: dict[str, int] = {}
+    #     for chunk in chunks:
+    #         for token in tokens:
+    #             for words in chunks_tf.values():
+    #                 for word, tf in words.items():
+    #                     if word == token:
+                            
+                        
 
 def main():
     index_obj = Indexing()
