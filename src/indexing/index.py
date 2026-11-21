@@ -2,6 +2,8 @@ from src.chunking.python_chunker import Python
 import re
 import math
 from src.chunking.chunk import Chunk
+import json
+from pathlib import Path
 
 
 obj = Python()
@@ -69,11 +71,10 @@ class Indexing:
 
         return chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
 
-    def calculate_bm25_score(self, chunks: list[Chunk]):
+    def calculate_bm25_score(self, chunks: list[Chunk], user_query: str) -> dict[int: float]:
         obj = Indexing()
         chunks_tf, _, chunks_idf, avg_len, chunks_len = obj.prepare_statistics()
-        query = "this code is adapted to what?"
-        tokens = re.findall(r"\b\w+\b", query.lower())
+        tokens = re.findall(r"\b\w+\b", user_query.lower())
         bm25_scores: dict[int: float] = {}
         for chunk in chunks:
             score = 0.0
@@ -94,18 +95,91 @@ class Indexing:
             bm25_scores[chunk.chunk_id] = score
         return bm25_scores
 
+    def select_topk(
+        self,
+        bm25_scores: dict[int, float],
+        k: int,
+        chunks: list[Chunk]
+    ) -> list[Chunk]:
+
+        sorted_scores = sorted(
+            bm25_scores.items(),
+            key=lambda item: item[1],
+            reverse=True
+        )
+
+        top_k = sorted_scores[:k]
+
+        chunks_by_id = {
+            chunk.chunk_id: chunk
+            for chunk in chunks
+        }
+
+        top_chunks = [
+            chunks_by_id[chunk_id]
+            for chunk_id, score in top_k
+            if chunk_id in chunks_by_id
+        ]
+
+        return top_chunks
+
+
+class IndexerSaver:
+    def save_index(
+        self,
+        chunks: list[Chunk],
+        chunks_tf: dict,
+        chunks_df: dict,
+        chunks_idf: dict,
+        avg_len: float,
+        chunks_len: dict,
+        processed_dir: Path = Path("data/processed")
+    ) -> None:
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        chunks_data = [
+            chunk.model_dump(mode="json")
+            for chunk in chunks
+        ]
+        chunks_path = processed_dir / "chunks.json"
+        with chunks_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                chunks_data,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+        statistics = {
+            "chunks_tf": chunks_tf,
+            "chunks_df": chunks_df,
+            "chunks_idf": chunks_idf,
+            "avg_len": avg_len,
+            "chunks_len": chunks_len
+        }
+        statistics_path = processed_dir / "statistics.json"
+        with statistics_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                statistics,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+        print("Ingestion complete! Indices saved under data/processed\n")
+
+
 
 def main():
     index_obj = Indexing()
     _, chunks = (index_obj.calculate_tf())
-    # chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = index_obj.prepare_statistics()
+    saver = IndexerSaver()
+    chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = index_obj.prepare_statistics()
     # print(f"TF of each word in the chunk: {chunks_tf}\n")
     # print(f"df of each token in the chunks: {chunks_df}\n")
     # print(f"rarity of each word over the chunks {chunks_idf}\n")
     # print(f"Average length of the chunks {avg_len}\n")
     # print(f"the length of each chunk {chunks_len}\n")
-    print(index_obj.calculate_bm25_score(chunks))
-
+    output = (index_obj.calculate_bm25_score(chunks, "1 is a number"))
+    # print(index_obj.select_topk(output, 5, chunks))
+    saver.save_index(chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len)
 
 if __name__ == "__main__":
     main()

@@ -6,7 +6,7 @@ from itertools import count
 
 
 index = count()
-path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.1"
+path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.2"
 CHUNK_SIZE = 2000
 OVERLAP_SIZE = 200
 
