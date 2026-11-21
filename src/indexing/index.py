@@ -99,6 +99,7 @@ class Indexing:
                     )
                 except ZeroDivisionError as e:
                     print(f"Error: {e}")
+                    exit(1)
 
                 score += idf * (numerator / denominator)
             bm25_scores[chunk.chunk_id] = score
@@ -106,7 +107,7 @@ class Indexing:
 
     def select_topk(
         self,
-        bm25_scores: dict[int, float],
+        bm25_scores: dict[int: float],
         k: int,
         chunks: list[Chunk]
     ) -> list[Chunk]:
@@ -177,11 +178,34 @@ class IndexerSaver:
     def load_index(self):
         chunks_path = Path("data/processed/chunks.json")
         statistics_path = Path("data/processed/statistics.json")
+
         with chunks_path.open("r", encoding="utf-8") as file:
-            chunks = json.load(file)
+            chunks_data = json.load(file)
+
         with statistics_path.open("r", encoding="utf-8") as file:
             statistics = json.load(file)
-        return chunks, statistics
+
+        chunks = [
+            Chunk(**chunk_data)
+            for chunk_data in chunks_data
+        ]
+
+        chunks_tf = {
+            int(chunk_id): words
+            for chunk_id, words in statistics["chunks_tf"].items()
+        }
+
+        chunks_df = statistics["chunks_df"]
+        chunks_idf = statistics["chunks_idf"]
+        avg_len = statistics["avg_len"]
+
+        chunks_len = {
+            int(chunk_id): length
+            for chunk_id, length in statistics["chunks_len"].items()
+        }
+
+        return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+
 
 
 
