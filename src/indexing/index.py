@@ -71,9 +71,16 @@ class Indexing:
 
         return chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
 
-    def calculate_bm25_score(self, chunks: list[Chunk], user_query: str) -> dict[int: float]:
-        obj = Indexing()
-        chunks_tf, _, chunks_idf, avg_len, chunks_len = obj.prepare_statistics()
+    def calculate_bm25_score(
+        self,
+        chunks: list[Chunk],
+        user_query: str,
+        chunks_tf: dict,
+        chunks_idf: dict,
+        avg_len: float,
+        chunks_len: dict
+    ) -> dict[int, float]:
+
         tokens = re.findall(r"\b\w+\b", user_query.lower())
         bm25_scores: dict[int: float] = {}
         for chunk in chunks:
@@ -165,6 +172,16 @@ class IndexerSaver:
             )
         print("Ingestion complete! Indices saved under data/processed\n")
 
+    def load_index(self):
+        chunks_path = Path("data/processed/chunks.json")
+        statistics_path = Path("data/processed/statistics.json")
+        with chunks_path.open("r", encoding="utf-8") as file:
+            chunks = json.load(file)
+        with statistics_path.open("r", encoding="utf-8") as file:
+            statistics = json.load(file)
+        return chunks, statistics
+
+    
 
 
 def main():
@@ -177,9 +194,10 @@ def main():
     # print(f"rarity of each word over the chunks {chunks_idf}\n")
     # print(f"Average length of the chunks {avg_len}\n")
     # print(f"the length of each chunk {chunks_len}\n")
-    output = (index_obj.calculate_bm25_score(chunks, "1 is a number"))
+    output = (index_obj.calculate_bm25_score(chunks, "Hello World!", chunks_tf, chunks_idf, avg_len, chunks_len))
     # print(index_obj.select_topk(output, 5, chunks))
     saver.save_index(chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len)
+    print(saver.load_index())
 
 if __name__ == "__main__":
     main()
