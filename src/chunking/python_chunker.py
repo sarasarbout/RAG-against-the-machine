@@ -10,18 +10,23 @@ from src.chunking.markdown_chunker import MarkdownChunker
 
 indexer = count()
 
-path = Path(__file__).resolve().parents[2] / "vllm-0.10.2"
+path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.1"
 CHUNK_SIZE = 2000
 OVERLAP_SIZE = 200
 
 file = path / "file.py"
 
+
 class PythonChunker:
-    def extract_comments(self, document: Data, chunks: list[Chunk]) -> list[Chunk]:
+    def extract_comments(
+            self, document: Data,
+            chunks: list[Chunk]
+    ) -> list[Chunk]:
         source_code = document.content
         lines = source_code.splitlines(keepends=True)
         comments: list[Chunk] = []
-        """StringIO is a tool that allows us to work with strings as if they were files"""
+        """StringIO is a tool that allows us to work with
+        strings as if they were files"""
         tokens = tokenize.generate_tokens(io.StringIO(source_code).readline)
         for token in tokens:
             if token.type == tokenize.COMMENT:
@@ -55,7 +60,6 @@ class PythonChunker:
                         )
                     comments.append(comment)
         return comments
-
 
     def chunk_python(self, document: Data) -> list[Chunk]:
         if document.file_type != ".py":
@@ -110,7 +114,7 @@ class PythonChunker:
         if len(chunk.content) <= CHUNK_SIZE:
             return [chunk]
 
-        my_list: list[Chunk] = []
+        chunks: list[Chunk] = []
         offset = 0
 
         while offset < len(chunk.content):
@@ -135,7 +139,7 @@ class PythonChunker:
                 chunk_type=chunk.chunk_type
             )
 
-            my_list.append(new_chunk)
+            chunks.append(new_chunk)
 
             # Continue exactly where the previous chunk stopped
             if len(chunk.content) == end:
@@ -148,16 +152,14 @@ class PythonChunker:
                 new_offset = offset
             offset = max(offset + 1, new_offset)
 
-        return my_list
+        return chunks
 
     def combine_all(self, comments: list[Chunk], final_chunks: list[Chunk]) -> list[Chunk]:
         combined = final_chunks + comments
         all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
         return all_chunks
 
-
-
-        # =========== Test ===========
+# =========== Test ===========
     def main(self):
         file_paths = FileScanner().scan_files(path)
         datas = FileLoader().read_file(file_paths)

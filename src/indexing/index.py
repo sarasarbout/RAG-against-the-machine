@@ -6,6 +6,7 @@ from src.chunking.chunk import Chunk
 
 obj = Python()
 
+
 class Indexing:
     def calculate_tf(self):
         chunks_tf: dict[int, dict[str, int]] = {}
@@ -39,15 +40,12 @@ class Indexing:
         return chunks_df
 
     def calculate_idf(self, chunks_df, N):
-        index_obj = Indexing()
         chunks_idf: dict[str: int] = {}
-        _, chunks = index_obj.calculate_tf()
         for word, df in chunks_df.items():
             idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
             chunks_idf[word] = idf
         return chunks_idf
-    
-    
+
     def prepare_statistics(self):
         chunks_tf, chunks = self.calculate_tf()
 
@@ -71,13 +69,12 @@ class Indexing:
 
         return chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
 
-
     def calculate_bm25_score(self, chunks: list[Chunk]):
         obj = Indexing()
-        chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = obj.prepare_statistics()
-        query = "I wanna talk about food"
+        chunks_tf, _, chunks_idf, avg_len, chunks_len = obj.prepare_statistics()
+        query = "this code is adapted to what?"
         tokens = re.findall(r"\b\w+\b", query.lower())
-        bm25_scores = []
+        bm25_scores: dict[int: float] = {}
         for chunk in chunks:
             score = 0.0
             for token in tokens:
@@ -94,9 +91,8 @@ class Indexing:
                 )
 
                 score += idf * (numerator / denominator)
-            bm25_scores.append(score)
+            bm25_scores[chunk.chunk_id] = score
         return bm25_scores
-
 
 
 def main():

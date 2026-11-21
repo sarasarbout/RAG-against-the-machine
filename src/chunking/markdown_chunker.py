@@ -6,8 +6,9 @@ from itertools import count
 
 
 index = count()
-path = Path(__file__).resolve().parents[2] / "vllm-0.10.2"
+path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.1"
 CHUNK_SIZE = 2000
+OVERLAP_SIZE = 200
 
 
 class Heading(BaseModel):
@@ -15,6 +16,7 @@ class Heading(BaseModel):
     level: int
     start_char: int
     end_char: int
+
 
 class Section(BaseModel):
     title: str
@@ -81,7 +83,6 @@ class MarkdownChunker:
 
         return headings
 
-
     def extract_sections(self, data: Data, headings: list[Heading]) -> list[Section]:
 
         sections: list[Section] = []
@@ -116,15 +117,16 @@ class MarkdownChunker:
         return organized
 
     def markdown_chunks(
-    self,
-    sections: list[Section],
-    file_path: Path
-) -> list[Chunk]:
+        self,
+        sections: list[Section],
+        file_path: Path
+    ) -> list[Chunk]:
 
         heading_stack = []
         chunks: list[Chunk] = []
 
         for section in sections:
+            offset = 0
 
             while heading_stack and heading_stack[-1].level >= section.level:
                 heading_stack.pop()
@@ -141,16 +143,41 @@ class MarkdownChunker:
             else:
                 enriched_content = section.content
 
-            chunk = Chunk(
-                chunk_id=1,
-                content=enriched_content,
-                file_path=file_path,
-                start_char=section.start_char,
-                end_char=section.end_char,
-                chunk_type="markdown"
-            )
+            while offset < len(enriched_content):
+                end = min(offset + CHUNK_SIZE, len(enriched_content))
 
-            chunks.append(chunk)
+                if end < len(enriched_content):
+                    newline_position = enriched_content.rfind("\n", offset, end)
+                    if newline_position > offset:
+                        end = newline_position + 1
+
+                sized_chunk = enriched_content[offset:end]
+
+                chunk = Chunk(
+                    chunk_id=1,
+                    content=sized_chunk,
+                    file_path=file_path,
+                    start_char=section.start_char + offset,
+                    end_char=section.start_char + end,
+                    chunk_type="markdown"
+                )
+
+                chunks.append(chunk)
+
+                if end == len(enriched_content):
+                    break
+
+                desired_offset = end - OVERLAP_SIZE
+                newline_position = enriched_content.rfind(
+                    "\n", 0, desired_offset
+                )
+
+                if newline_position > offset:
+                    new_offset = newline_position + 1
+                else:
+                    new_offset = desired_offset
+
+                offset = max(offset + 1, new_offset)
 
         return chunks
 
