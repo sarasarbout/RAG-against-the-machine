@@ -6,9 +6,7 @@ from itertools import count
 
 
 index = count()
-path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.2"
-CHUNK_SIZE = 2000
-OVERLAP_SIZE = 200
+path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.1"
 
 
 class Heading(BaseModel):
@@ -27,6 +25,14 @@ class Section(BaseModel):
 
 
 class MarkdownChunker:
+    def __init__(self, max_chunk_size: int = 2000, overlap_size: int = 200):
+        if max_chunk_size <= 0:
+            raise ValueError("max_chunk_size must be positive!")
+        if overlap_size < 0 or overlap_size >= max_chunk_size:
+            raise ValueError("overlap_size must be smaller than max_chunk_size")
+        self.max_chunk_size = max_chunk_size
+        self.overlap_size = overlap_size
+
     def extract_headings(self, data: Data) -> list[Heading]:
         source_content = data.content
         lines = source_content.splitlines(keepends=True)
@@ -110,11 +116,7 @@ class MarkdownChunker:
         return sections
 
     def split_sections(self, sections: list[Section]):
-        organized = []
-        for section in sections:
-            if len(section.content) <= CHUNK_SIZE:
-                organized.append(section)
-        return organized
+        return sections
 
     def markdown_chunks(
         self,
@@ -144,7 +146,7 @@ class MarkdownChunker:
                 enriched_content = section.content
 
             while offset < len(enriched_content):
-                end = min(offset + CHUNK_SIZE, len(enriched_content))
+                end = min(offset + self.max_chunk_size, len(enriched_content))
 
                 if end < len(enriched_content):
                     newline_position = enriched_content.rfind("\n", offset, end)
@@ -167,7 +169,7 @@ class MarkdownChunker:
                 if end == len(enriched_content):
                     break
 
-                desired_offset = end - OVERLAP_SIZE
+                desired_offset = end - self.overlap_size
                 newline_position = enriched_content.rfind(
                     "\n", 0, desired_offset
                 )

@@ -10,7 +10,7 @@ from src.chunking.markdown_chunker import MarkdownChunker
 
 indexer = count()
 
-path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.2"
+path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.1"
 CHUNK_SIZE = 2000
 OVERLAP_SIZE = 200
 
@@ -176,7 +176,7 @@ class PythonChunker:
         datas = FileLoader().read_file(file_paths)
 
         obj1 = PythonChunker(max_chunk_size=max_chunk_size)
-        obj2 = MarkdownChunker()
+        obj2 = MarkdownChunker(max_chunk_size=max_chunk_size)
 
         python_chunks: list[Chunk] = []
         markdown_chunks: list[Chunk] = []
