@@ -69,7 +69,7 @@ class Indexing:
 
         avg_len = total_len / N if N else 0
 
-        return chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+        return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
 
     def calculate_bm25_score(
         self,
@@ -211,9 +211,8 @@ class IndexerSaver:
 
 def main():
     index_obj = Indexing()
-    _, chunks = (index_obj.calculate_tf())
     saver = IndexerSaver()
-    chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = index_obj.prepare_statistics()
+    chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = index_obj.prepare_statistics()
     # print(f"TF of each word in the chunk: {chunks_tf}\n")
     # print(f"df of each token in the chunks: {chunks_df}\n")
     # print(f"rarity of each word over the chunks {chunks_idf}\n")
