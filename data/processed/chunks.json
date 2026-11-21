@@ -1,18 +1,18 @@
 [
   {
     "chunk_id": 0,
-    "content": "# vLLM Code of Conduct\n\n",
+    "content": "# vLLM Code of Conduct\nHello I'm right there when I can use your own data like I have no idea about you\n\n",
     "file_path": "/home/sasarbou/Desktop/rag/data/raw/vllm-0.10.2/file.md",
     "start_char": 1,
-    "end_char": 25,
+    "end_char": 106,
     "chunk_type": "markdown"
   },
   {
     "chunk_id": 1,
-    "content": "# vLLM Code of Conduct\n\n## Our Pledge\nI am a number ,and I know all the numbers, regardless of age, body\nsize, visible or invisible disability, ethnicity, sex characteristics, gender\nidentity and expression, level of experience, education, socioeconomic status,\nnationality, personal appearance, race, caste, color, religion, or sexual\nidentity and orientation.\n\nWe pledge to act and interact in ways that contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
+    "content": "# vLLM Code of Conduct\n\n## Our Pledge\nI hhhhh a number ,and I know all the numbers, regardless of age, body\nsize, visible or invisible disability, ethnicity, sex characteristics, gender\nidentity and expression, level of experience, education, socioeconomic status,\nnationality, personal appearance, race, caste, color, religion, or sexual\nidentity and orientation.\n\nWe pledge to act and interact in ways that contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
     "file_path": "/home/sasarbou/Desktop/rag/data/raw/vllm-0.10.2/file.md",
-    "start_char": 25,
-    "end_char": 509,
+    "start_char": 106,
+    "end_char": 593,
     "chunk_type": "markdown"
   }
 ]

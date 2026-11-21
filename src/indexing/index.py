@@ -42,7 +42,7 @@ class Indexing:
         return chunks_df
 
     def calculate_idf(self, chunks_df, N):
-        chunks_idf: dict[str: int] = {}
+        chunks_idf: dict[str, int] = {}
         for word, df in chunks_df.items():
             idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
             chunks_idf[word] = idf
@@ -82,7 +82,9 @@ class Indexing:
     ) -> dict[int, float]:
 
         tokens = re.findall(r"\b\w+\b", user_query.lower())
-        bm25_scores: dict[int: float] = {}
+        bm25_scores: dict[int, float] = {}
+        if avg_len == 0:
+            return {}
         for chunk in chunks:
             score = 0.0
             for token in tokens:
@@ -93,21 +95,16 @@ class Indexing:
                 b = 0.75
 
                 numerator = tf * (k1 + 1)
-                try:
-                    denominator = tf + k1 * (
-                        1 - b + b * (chunk_length / avg_len)
-                    )
-                except ZeroDivisionError as e:
-                    print(f"Error: {e}")
-                    exit(1)
-
+                denominator = tf + k1 * (
+                    1 - b + b * (chunk_length / avg_len)
+                )
                 score += idf * (numerator / denominator)
             bm25_scores[chunk.chunk_id] = score
         return bm25_scores
 
     def select_topk(
         self,
-        bm25_scores: dict[int: float],
+        bm25_scores: dict[int, float],
         k: int,
         chunks: list[Chunk]
     ) -> list[Chunk]:
@@ -207,21 +204,77 @@ class IndexerSaver:
         return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
 
 
+class Search:
+    def search(self, user_query: str, k: int):
+        if not user_query.strip() or k <= 0:
+            return []
+
+        indexer = IndexerSaver()
+
+        (
+            chunks,
+            chunks_tf,
+            chunks_df,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        ) = indexer.load_index()
+
+        index = Indexing()
+
+        bm25_scores = index.calculate_bm25_score(
+            chunks,
+            user_query,
+            chunks_tf,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        )
+
+        top_chunks = index.select_topk(
+            bm25_scores,
+            k,
+            chunks
+        )
+
+        return top_chunks
 
 
-def main():
+def index():
+    """Build the index and save it to data/processed."""
     index_obj = Indexing()
     saver = IndexerSaver()
-    chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len = index_obj.prepare_statistics()
-    # print(f"TF of each word in the chunk: {chunks_tf}\n")
-    # print(f"df of each token in the chunks: {chunks_df}\n")
-    # print(f"rarity of each word over the chunks {chunks_idf}\n")
-    # print(f"Average length of the chunks {avg_len}\n")
-    # print(f"the length of each chunk {chunks_len}\n")
-    output = (index_obj.calculate_bm25_score(chunks, "Hello World!", chunks_tf, chunks_idf, avg_len, chunks_len))
-    # print(index_obj.select_topk(output, 5, chunks))
-    saver.save_index(chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len)
-    print(saver.load_index())
+    (
+        chunks,
+        chunks_tf,
+        chunks_df,
+        chunks_idf,
+        avg_len,
+        chunks_len
+    ) = index_obj.prepare_statistics()
+    saver.save_index(
+        chunks,
+        chunks_tf,
+        chunks_df,
+        chunks_idf,
+        avg_len,
+        chunks_len
+    )
+
+
+def search(query: str, k: int = 5):
+    """Search the saved index and return the top-k chunks."""
+    searcher = Search()
+    results = searcher.search(query, k)
+    if not results:
+        print("No relevant chunks found.")
+        return
+    for chunk in results:
+        print(f"\nFile: {chunk.file_path}")
+        print(f"Character range: {chunk.start_char} - {chunk.end_char}")
+        print(f"Content:\n{chunk.content}")
+        print("-" * 60)
+
 
 if __name__ == "__main__":
-    main()
+    index()

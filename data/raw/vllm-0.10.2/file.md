@@ -1,8 +1,9 @@
 
 # vLLM Code of Conduct
+Hello I'm right there when I can use your own data like I have no idea about you
 
 ## Our Pledge
-I am a number ,and I know all the numbers, regardless of age, body
+I hhhhh a number ,and I know all the numbers, regardless of age, body
 size, visible or invisible disability, ethnicity, sex characteristics, gender
 identity and expression, level of experience, education, socioeconomic status,
 nationality, personal appearance, race, caste, color, religion, or sexual
