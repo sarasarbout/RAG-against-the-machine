@@ -222,7 +222,7 @@ class Search:
 
         index = Indexing()
 
-        bm25_scores = index.calculate_bm25_score(
+        scores = index.calculate_bm25_score(
             chunks,
             user_query,
             chunks_tf,
@@ -230,6 +230,10 @@ class Search:
             avg_len,
             chunks_len
         )
+        bm25_scores = {}
+        for chunk_id, score in scores.items():
+            if score > 0:
+                bm25_scores[chunk_id] = score
 
         top_chunks = index.select_topk(
             bm25_scores,
