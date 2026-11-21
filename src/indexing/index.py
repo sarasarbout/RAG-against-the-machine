@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 
 
-obj = Python()
 
 
 class Indexing:
-    def calculate_tf(self):
+    def calculate_tf(self, max_chunk_size: int = 2000):
         chunks_tf: dict[int, dict[str, int]] = {}
-        chunks = obj.main()
+        obj = Python()
+        chunks = obj.main(max_chunk_size=max_chunk_size)
 
         for chunk in chunks:
             tokens = re.findall(r"\b\w+\b", chunk.content.lower())
@@ -48,8 +48,8 @@ class Indexing:
             chunks_idf[word] = idf
         return chunks_idf
 
-    def prepare_statistics(self):
-        chunks_tf, chunks = self.calculate_tf()
+    def prepare_statistics(self, max_chunk_size: int = 2000):
+        chunks_tf, chunks = self.calculate_tf(max_chunk_size)
 
         chunks_df = self.calculate_df(chunks_tf)
 
@@ -244,7 +244,7 @@ class Search:
         return top_chunks
 
 
-def index():
+def index(max_chunk_size:int = 2000):
     """Build the index and save it to data/processed."""
     index_obj = Indexing()
     saver = IndexerSaver()
@@ -255,7 +255,7 @@ def index():
         chunks_idf,
         avg_len,
         chunks_len
-    ) = index_obj.prepare_statistics()
+    ) = index_obj.prepare_statistics(max_chunk_size)
     saver.save_index(
         chunks,
         chunks_tf,

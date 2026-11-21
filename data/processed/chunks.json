@@ -2,17 +2,57 @@
   {
     "chunk_id": 0,
     "content": "# vLLM Code of Conduct\nHello I'm right there when I can use your own data like I have no idea about you\n\n",
-    "file_path": "/home/sasarbou/Desktop/rag/data/raw/vllm-0.10.2/file.md",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
     "start_char": 1,
     "end_char": 106,
     "chunk_type": "markdown"
   },
   {
     "chunk_id": 1,
-    "content": "# vLLM Code of Conduct\n\n## Our Pledge\nI hhhhh a number ,and I know all the numbers, regardless of age, body\nsize, visible or invisible disability, ethnicity, sex characteristics, gender\nidentity and expression, level of experience, education, socioeconomic status,\nnationality, personal appearance, race, caste, color, religion, or sexual\nidentity and orientation.\n\nWe pledge to act and interact in ways that contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
-    "file_path": "/home/sasarbou/Desktop/rag/data/raw/vllm-0.10.2/file.md",
+    "content": "# vLLM Code of Conduct\n\n## Our Pledge\nI hhhhh a number ,and I know all the numbers, regardless of age, body\nsize, visible or invisible disability, ethnicity, sex characteristics, gender\nidentity and expression, level of experience, education, socioeconomic status,\nnationality, personal appearance, race, caste, color, religion, or sexual\nidentity and orientation.\n\n",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
     "start_char": 106,
-    "end_char": 593,
+    "end_char": 472,
+    "chunk_type": "markdown"
+  },
+  {
+    "chunk_id": 2,
+    "content": "# vLLM Code of Conduct\n\n## Thank you\nWe pledge to act and interact in ways that contribute , education education education to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
+    "start_char": 448,
+    "end_char": 638,
+    "chunk_type": "markdown"
+  },
+  {
+    "chunk_id": 3,
+    "content": "# vLLM Code of Conduct\n\n## Thank you\nWe pledge to act and interact in ways that education contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
+    "start_char": 614,
+    "end_char": 782,
+    "chunk_type": "markdown"
+  },
+  {
+    "chunk_id": 4,
+    "content": "# vLLM Code of Conduct\n\n## Thank you\nWe pledge to act and interact in ways that education contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
+    "start_char": 758,
+    "end_char": 926,
+    "chunk_type": "markdown"
+  },
+  {
+    "chunk_id": 5,
+    "content": "# vLLM Code of Conduct\n\n## Thank you\nWe pledge to act and interact in ways that education contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
+    "start_char": 902,
+    "end_char": 1070,
+    "chunk_type": "markdown"
+  },
+  {
+    "chunk_id": 6,
+    "content": "# vLLM Code of Conduct\n\n## Thank you\nWe pledge to act and interact in ways that contribute to an open, welcoming,\ndiverse, inclusive, and healthy community.\n\n",
+    "file_path": "/Users/sarasarbout/Desktop/RAG-against-the-machine/data/raw/vllm-0.10.2/file.md",
+    "start_char": 1046,
+    "end_char": 1204,
     "chunk_type": "markdown"
   }
 ]

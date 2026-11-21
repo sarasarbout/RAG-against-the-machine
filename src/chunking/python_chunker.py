@@ -18,6 +18,17 @@ file = path / "file.py"
 
 
 class PythonChunker:
+    def __init__(
+        self, max_chunk_size: int = 2000,
+        overlap_size: int = 200
+    ):
+        if max_chunk_size <= 0:
+            raise ValueError("max_chunk_size must be a positive value")
+        if overlap_size < 0 or overlap_size >= max_chunk_size:
+            raise ValueError("overlap_size must be >= 0 and smaller than max_chunk_size")
+        self.max_chunk_size = max_chunk_size
+        self.overlap_size = overlap_size
+
     def extract_comments(
             self, document: Data,
             chunks: list[Chunk]
@@ -111,7 +122,7 @@ class PythonChunker:
         return chunks
 
     def split_large_chunks(self, chunk: Chunk) -> list[Chunk]:
-        if len(chunk.content) <= CHUNK_SIZE:
+        if len(chunk.content) <= self.max_chunk_size:
             return [chunk]
 
         chunks: list[Chunk] = []
@@ -119,7 +130,7 @@ class PythonChunker:
 
         while offset < len(chunk.content):
 
-            end = min(offset + CHUNK_SIZE, len(chunk.content))
+            end = min(offset + self.max_chunk_size,  len(chunk.content))
 
             # If this isn't the last chunk, try to find a newline
             if end < len(chunk.content):
@@ -144,7 +155,7 @@ class PythonChunker:
             # Continue exactly where the previous chunk stopped
             if len(chunk.content) == end:
                 break
-            desired_offset = end - OVERLAP_SIZE
+            desired_offset = end - self.overlap_size
             newline_position = chunk.content.rfind("\n", 0, desired_offset)
             if newline_position != -1:
                 new_offset = newline_position + 1
@@ -160,11 +171,11 @@ class PythonChunker:
         return all_chunks
 
 # =========== Test ===========
-    def main(self):
+    def main(self, max_chunk_size: int = 2000):
         file_paths = FileScanner().scan_files(path)
         datas = FileLoader().read_file(file_paths)
 
-        obj1 = PythonChunker()
+        obj1 = PythonChunker(max_chunk_size=max_chunk_size)
         obj2 = MarkdownChunker()
 
         python_chunks: list[Chunk] = []
