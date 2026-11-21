@@ -93,10 +93,12 @@ class Indexing:
                 b = 0.75
 
                 numerator = tf * (k1 + 1)
-
-                denominator = tf + k1 * (
-                    1 - b + b * (chunk_length / avg_len)
-                )
+                try:
+                    denominator = tf + k1 * (
+                        1 - b + b * (chunk_length / avg_len)
+                    )
+                except ZeroDivisionError as e:
+                    print(f"Error: {e}")
 
                 score += idf * (numerator / denominator)
             bm25_scores[chunk.chunk_id] = score
@@ -181,7 +183,6 @@ class IndexerSaver:
             statistics = json.load(file)
         return chunks, statistics
 
-    
 
 
 def main():
