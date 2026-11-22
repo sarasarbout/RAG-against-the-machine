@@ -248,14 +248,18 @@ def index(max_chunk_size:int = 2000):
     """Build the index and save it to data/processed."""
     index_obj = Indexing()
     saver = IndexerSaver()
-    (
-        chunks,
-        chunks_tf,
-        chunks_df,
-        chunks_idf,
-        avg_len,
-        chunks_len
-    ) = index_obj.prepare_statistics(max_chunk_size)
+    try:
+        (
+            chunks,
+            chunks_tf,
+            chunks_df,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        ) = index_obj.prepare_statistics(max_chunk_size)
+    except ValueError as e:
+        print(f"Error: {e}")
+        exit(1)
     saver.save_index(
         chunks,
         chunks_tf,
