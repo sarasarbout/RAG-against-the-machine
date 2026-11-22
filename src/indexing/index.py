@@ -205,7 +205,7 @@ class IndexerSaver:
 
 
 class Search:
-    def search(self, user_query: str, k: int):
+    def top_k(self, user_query: str, k: int):
         if not user_query.strip() or k <= 0:
             return []
 
@@ -273,7 +273,7 @@ def index(max_chunk_size:int = 2000):
 def search(query: str, k: int = 5):
     """Search the saved index and return the top-k chunks."""
     searcher = Search()
-    results = searcher.search(query, k)
+    results = searcher.top_k(query, k)
     if not results:
         print("No relevant chunks found.")
         return

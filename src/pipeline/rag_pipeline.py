@@ -7,7 +7,7 @@ class RagPipeline:
         self.search_obj = Search()
 
     def retrieve(self, query: str, k: int = 5):
-        retrieved_chunks = self.search_obj.search(query, k)
+        retrieved_chunks = self.search_obj.top_k(query, k)
         return retrieved_chunks
 
     def build_context(self, retreived_chunks):
@@ -17,10 +17,12 @@ class RagPipeline:
         return context
 
     def generate_answer(self, query: str, context: str):
-        prompt = f""""
+        prompt = f"""
         You are an assistant specialized in the vLLm codebase.
         Answer the question using only the provided context.
-        If the answer cannot be found in the context ,say no.
+        If the answer cannot be found in the context ,
+        state: "The answer is not available in the provided context.
+        Do not use outise knowledge.
         
         Context:
         {context}
@@ -52,6 +54,7 @@ class RagPipeline:
         retrieved_chunks = self.retrieve(query, k)
         context = self.build_context(retrieved_chunks)
         answer = self.generate_answer(query, context)
+        return answer
 
     def answer_dataset(self, dataset_path: str, save_directoy: str):
         pass
@@ -59,4 +62,8 @@ class RagPipeline:
 
 def pipeline():
     obj = RagPipeline()
-    print(obj.retrieve("gpu", 3))
+    answer = obj.answer_question(
+        "What is PagedAttention?",
+        k=3
+    )
+    print(answer)
