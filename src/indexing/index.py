@@ -170,7 +170,7 @@ class IndexerSaver:
                 indent=2,
                 ensure_ascii=False
             )
-        print("Ingestion complete! Indices saved under data/processed\n")
+        print("Ingestion complete! Indices saved under data/processed")
 
     def load_index(self):
         chunks_path = Path("data/processed/chunks.json")
