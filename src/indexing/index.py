@@ -9,14 +9,22 @@ from pathlib import Path
 
 
 class Indexing:
+    
+    def tokenize(self, text: str) -> list[str]:
+        text = text.replace("_", " ")
+        text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+        text = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", text)
+        return re.findall(r"\b\w+\b", text.lower())
+    
+    
     def calculate_tf(self, max_chunk_size: int = 2000):
         chunks_tf: dict[int, dict[str, int]] = {}
         obj = Python()
         chunks = obj.main(max_chunk_size=max_chunk_size)
 
         for chunk in chunks:
-            tokens = re.findall(r"\b\w+\b", chunk.content.lower())
-
+            tokens = self.tokenize(chunk.content)
+            
             term_frequencies: dict[str, int] = {}
 
             for word in tokens:
@@ -61,7 +69,9 @@ class Indexing:
         total_len = 0
 
         for chunk in chunks:
-            tokens = re.findall(r"\b\w+\b", chunk.content.lower())
+            content_tokens = self.tokenize(chunk.content)
+            path_tokens = self.tokenize(str(chunk.file_path))
+            tokens = content_tokens + path_tokens
             chunk_length = len(tokens)
 
             chunks_len[chunk.chunk_id] = chunk_length
@@ -81,7 +91,7 @@ class Indexing:
         chunks_len: dict
     ) -> dict[int, float]:
 
-        tokens = re.findall(r"\b\w+\b", user_query.lower())
+        tokens = self.tokenize(user_query)
         bm25_scores: dict[int, float] = {}
         if avg_len == 0:
             return {}
@@ -250,7 +260,6 @@ class Search:
             k,
             chunks
         )
-
         return top_chunks
 
 

@@ -30,39 +30,38 @@ class RagPipeline:
 
     """build the context by adding all the relevant chunks into one string,
     and pass it as a parameter to the LLM prompt."""
-    def build_context(self, retreived_chunks):
+    def build_context(self, retreived_chunks) -> str:
         context = "\n\n".join(
             chunk.content for chunk in retreived_chunks
         )
         return context
 
-    def generate_answer(self, query: str, context: str):
+    def generate_answer(self, query: str, context: str) -> str:
         messages = [
             {
                 "role": "system",
-                "content" : (
-                    "You are an assistant specialized in the vLLM codebase."
-                    "Answer the user's question using only the provided context."
-                    "If the context does not contain the answer, "
-                    "say that you don't have enough information."
+                "content": (
+                    "You are a vLLM codebase assistant. "
+                    "Use only the provided context to answer. "
+                    "Be accurate and concise. Never guess. "
+                    "If evidence is insufficient, say so. "
+                    "Do not generate reasoning or analysis. "
+                    "Return only the final answer, with no <think> tags "
+                    "or intermediate text."
+                    "give me only the answer without thinking process"
                 )
-        },
+            },
             {
                 "role": "user",
-                "content": f"""
-                Context:
-                {context}
-
-                Question:
-                {query}
-                """
-        }
+                "content": f"Context:\n{context}\n\nQuestion:\n{query}"
+            }
         ]
         """apply_chat.. converts our message into the format excpected by Qwen3"""
         prompt = self.tokenizer.apply_chat_template(
             messages,
             tokenize=False,
-            add_generation_prompt=True
+            add_generation_prompt=True,
+            enable_thinking=False
             )
         """pt means PyTorch tensors"""
         inputs = self.tokenizer(
@@ -73,10 +72,13 @@ class RagPipeline:
         to reduce its errors during training"""
         """we don't need to calculate how Qwen should change its weights
         because we're not trying to teach anything, for Less memory consumption"""
+        """ do_sample=False means using greedy decoding ,choosing the token with
+                the highest probability """
         with torch.no_grad():
             outputs = self.model.generate(
                 **inputs,
                 max_new_tokens=300,
+                
                 do_sample=False
             )
         answer = self.tokenizer.decode(
@@ -85,8 +87,12 @@ class RagPipeline:
         )
         return answer.strip()
 
-    def answer_question(self, query: str, k: int = 5):
-        pass
+    def answer_question(self, query: str, k: int = 5) -> str:
+        retrieved_chunks = self.retrieve(query, k)
+        context = self.build_context(retrieved_chunks)
+        answer = self.generate_answer(query, context)
+        return answer
+        
 
     def answer_dataset(self, dataset_path: str, save_directoy: str):
         pass
@@ -94,3 +100,12 @@ class RagPipeline:
 
 def pipeline():
     pass
+
+rag = RagPipeline()
+
+chunks = rag.retrieve(
+    "why we Capture and format traceback?",
+    k=5
+)
+answer = rag.answer_question("why we Capture and format traceback?")
+print(f"{answer}")
