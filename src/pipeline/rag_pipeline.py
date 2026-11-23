@@ -62,8 +62,20 @@ class RagPipeline:
 
 def pipeline():
     obj = RagPipeline()
-    answer = obj.answer_question(
-        "What is PagedAttention?",
-        k=3
-    )
+
+    query = "What is PagedAttention?"
+
+    retrieved_chunks = obj.retrieve(query, k=5)
+
+    print("\n========== RETRIEVED CHUNKS ==========\n")
+
+    for chunk in retrieved_chunks:
+        print(f"File: {chunk.file_path}")
+        print(f"Content:\n{chunk.content}")
+        print("\n--------------------------------------\n")
+
+    context = obj.build_context(retrieved_chunks)
+    answer = obj.generate_answer(query, context)
+
+    print("\n========== GENERATED ANSWER ==========\n")
     print(answer)

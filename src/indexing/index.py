@@ -88,6 +88,8 @@ class Indexing:
         for chunk in chunks:
             score = 0.0
             for token in tokens:
+                """We handle if a word doesn't appear in the chunks,
+                returns 0 in both TF and IDF"""
                 tf = chunks_tf[chunk.chunk_id].get(token, 0)
                 idf = chunks_idf.get(token, 0)
                 chunk_length = chunks_len[chunk.chunk_id]
@@ -102,6 +104,7 @@ class Indexing:
             bm25_scores[chunk.chunk_id] = score
         return bm25_scores
 
+    """this function return the top k chunks the more relevant the user's query"""
     def select_topk(
         self,
         bm25_scores: dict[int, float],
@@ -142,6 +145,10 @@ class IndexerSaver:
         chunks_len: dict,
         processed_dir: Path = Path("data/processed")
     ) -> None:
+        """(parents=True) means before creating target dir
+        ,create all the missing parents too"""
+
+        """If the directory already exists, don't raise an error. Just continue."""
         processed_dir.mkdir(parents=True, exist_ok=True)
         chunks_data = [
             chunk.model_dump(mode="json")
