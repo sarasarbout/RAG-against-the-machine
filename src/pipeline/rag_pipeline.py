@@ -69,6 +69,10 @@ class RagPipeline:
             prompt,
             return_tensors="pt"
         )
+        """gradients ,tells the model how to adjust its parameter
+        to reduce its errors during training"""
+        """we don't need to calculate how Qwen should change its weights
+        because we're not trying to teach anything, for Less memory consumption"""
         with torch.no_grad():
             outputs = self.model.generate(
                 **inputs,
