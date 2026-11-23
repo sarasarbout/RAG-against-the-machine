@@ -23,7 +23,9 @@ class Indexing:
         chunks = obj.main(max_chunk_size=max_chunk_size)
 
         for chunk in chunks:
-            tokens = self.tokenize(chunk.content)
+            path_tokens = self.tokenize(str(chunk.file_path))
+            content_tokens = self.tokenize(chunk.content)
+            tokens = path_tokens + content_tokens
             
             term_frequencies: dict[str, int] = {}
 

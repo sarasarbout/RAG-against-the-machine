@@ -104,8 +104,8 @@ def pipeline():
 rag = RagPipeline()
 
 chunks = rag.retrieve(
-    "why we Capture and format traceback?",
+    "What determines whether vLLM's sampler returns Pythonized results or deferred Pythonization arguments?",
     k=5
 )
-answer = rag.answer_question("why we Capture and format traceback?")
+answer = rag.answer_question("What determines whether vLLM's sampler returns Pythonized results or deferred Pythonization arguments?")
 print(f"{answer}")
