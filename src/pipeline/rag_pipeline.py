@@ -64,6 +64,7 @@ class RagPipeline:
             tokenize=False,
             add_generation_prompt=True
             )
+        """pt means PyTorch tensors"""
         inputs = self.tokenizer(
             prompt,
             return_tensors="pt"
