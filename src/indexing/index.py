@@ -150,11 +150,14 @@ class IndexerSaver:
 
         """If the directory already exists, don't raise an error. Just continue."""
         processed_dir.mkdir(parents=True, exist_ok=True)
+        """model_dump() convert python object into normal python dict"""
         chunks_data = [
             chunk.model_dump(mode="json")
             for chunk in chunks
         ]
         chunks_path = processed_dir / "chunks.json"
+        """ensure_ascii=True convert the special characters into a sequence of characters,
+        but ensure_ascii=False keep this special as the original value"""
         with chunks_path.open("w", encoding="utf-8") as file:
             json.dump(
                 chunks_data,
