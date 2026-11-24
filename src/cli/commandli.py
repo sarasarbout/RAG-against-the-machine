@@ -12,7 +12,7 @@ def main():
         "index": index,
         "search": search,
         "pipeline": pipeline,
-        "search_dataset": search_dataset,
+        "search_dataset": search_dataset
     })
 
 
