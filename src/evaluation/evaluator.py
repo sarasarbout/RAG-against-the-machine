@@ -60,8 +60,8 @@ def compare_sources(original_dataset, retrieved_dataset):
 
 if __name__ == "__main__":
     original, retrieved = load_both(
-        "data/processed/search_results_code.json",
-        "data/datasets/AnsweredQuestions/dataset_code_public.json"
+        "data/processed/search_results_docs.json",
+        "data/datasets/AnsweredQuestions/dataset_docs_public.json"
     )
 
     recall = compare_sources(original, retrieved)

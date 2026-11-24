@@ -41,15 +41,7 @@ def search_dataset(file_path: str, k: int = 5):
 
 if __name__ == "__main__":
     results = search_dataset(
-        "data/datasets/AnsweredQuestions/dataset_code_public.json"
+        "data/datasets/AnsweredQuestions/dataset_docs_public.json"
     )
-
-    print("Questions processed:", len(results.search_results))
-    print("First question:", results.search_results[0].question)
-    print(
-        "Retrieved sources:",
-        len(results.search_results[0].retrieved_sources),
-    )
-
-    with open("data/processed/search_results_code.json", "w", encoding="utf-8") as file:
+    with open("data/processed/search_results_docs.json", "w", encoding="utf-8") as file:
         json.dump(results.model_dump(), file, indent=4,ensure_ascii=False)

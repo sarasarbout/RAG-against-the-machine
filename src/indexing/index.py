@@ -252,21 +252,6 @@ class Search:
             chunks_len
         ) = indexer.load_index()
 
-	target_chunk_id = 2216
-
-        for chunk in chunks:
-            if chunk.chunk_id == target_chunk_id:
-                print("CORRECT CHUNK SCORE:", scores[chunk.chunk_id])
-                print("CORRECT CHUNK CONTENT:")
-                print(chunk.content[:500])
-
-        print("\nTOP 10 SCORES:")
-        for chunk_id, score in sorted(
-            scores.items(),
-            key=lambda item: item[1],
-            reverse=True
-        )[:10]:
-            print(chunk_id, score)
         index = Indexing()
 
         scores = index.calculate_bm25_score(
