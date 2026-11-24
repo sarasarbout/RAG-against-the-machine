@@ -1,0 +1,69 @@
+
+from src.model.models import StudentSearchResults, RagDataset
+import json
+
+
+def load_both(results_path, datasets_path):
+    with open(results_path, "r", encoding="utf-8") as file:
+        output = json.load(file)
+
+    with open(datasets_path, "r", encoding="utf-8") as file:
+        datasets = json.load(file)
+
+    original_dataset = RagDataset.model_validate(datasets)
+    retrieved_dataset = StudentSearchResults.model_validate(output)
+
+    return original_dataset, retrieved_dataset
+
+
+def compare_sources(original_dataset, retrieved_dataset):
+    successful_questions = 0
+    qts_len = len(original_dataset.rag_questions)
+
+    for question in original_dataset.rag_questions:
+        found_match = False
+
+        for result in retrieved_dataset.search_results:
+            if question.question_id == result.question_id:
+
+                expected_sources = question.sources
+                retrieved_sources = result.retrieved_sources
+
+                for expected in expected_sources:
+                    for retrieved in retrieved_sources:
+
+                        if expected.file_path == retrieved.file_path:
+                            if (
+                                retrieved.first_character_index <= expected.last_character_index
+                                and retrieved.last_character_index >= expected.first_character_index
+                            ):
+                                found_match = True
+                                break
+
+                    if found_match:
+                        break
+
+                break
+
+        if found_match:
+            successful_questions += 1
+        else:
+            print(f"FAILED: {question.question}")
+
+    if qts_len == 0:
+        return 0.0
+
+    recall = (successful_questions / qts_len) * 100
+
+    return recall
+
+
+if __name__ == "__main__":
+    original, retrieved = load_both(
+        "data/processed/search_results_code.json",
+        "data/datasets/AnsweredQuestions/dataset_code_public.json"
+    )
+
+    recall = compare_sources(original, retrieved)
+
+    print(f"Recall@5: {recall:.2f}%")

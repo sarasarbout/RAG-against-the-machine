@@ -9,14 +9,14 @@ from pathlib import Path
 
 
 class Indexing:
-    
+
     def tokenize(self, text: str) -> list[str]:
         text = text.replace("_", " ")
         text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
         text = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", text)
         return re.findall(r"\b\w+\b", text.lower())
-    
-    
+
+
     def calculate_tf(self, max_chunk_size: int = 2000):
         chunks_tf: dict[int, dict[str, int]] = {}
         obj = Python()
@@ -26,7 +26,7 @@ class Indexing:
             path_tokens = self.tokenize(str(chunk.file_path))
             content_tokens = self.tokenize(chunk.content)
             tokens = path_tokens + content_tokens
-            
+
             term_frequencies: dict[str, int] = {}
 
             for word in tokens:
@@ -93,7 +93,17 @@ class Indexing:
         chunks_len: dict
     ) -> dict[int, float]:
 
-        tokens = self.tokenize(user_query)
+        STOP_WORDS = {
+            "what", "are", "the", "is", "a", "an",
+            "for", "in", "on", "of", "and", "or",
+            "to", "does", "do", "how", "which",
+            "this", "that", "with", "from"
+        }
+        tokens = [
+            token
+            for token in self.tokenize(user_query)
+            if token not in STOP_WORDS
+        ]
         bm25_scores: dict[int, float] = {}
         if avg_len == 0:
             return {}
@@ -242,6 +252,21 @@ class Search:
             chunks_len
         ) = indexer.load_index()
 
+	target_chunk_id = 2216
+
+        for chunk in chunks:
+            if chunk.chunk_id == target_chunk_id:
+                print("CORRECT CHUNK SCORE:", scores[chunk.chunk_id])
+                print("CORRECT CHUNK CONTENT:")
+                print(chunk.content[:500])
+
+        print("\nTOP 10 SCORES:")
+        for chunk_id, score in sorted(
+            scores.items(),
+            key=lambda item: item[1],
+            reverse=True
+        )[:10]:
+            print(chunk_id, score)
         index = Indexing()
 
         scores = index.calculate_bm25_score(

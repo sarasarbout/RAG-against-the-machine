@@ -1,0 +1,637 @@
+afrom src.chunking.python_chunker import Python
+import re
+import math
+from src.chunking.chunk import Chunk
+import json
+from pathlib import Path
+
+
+
+
+class Indexing:
+    
+    def tokenize(self, text: str) -> list[str]:
+        text = text.replace("_", " ")
+        text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+        text = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", text)
+        return re.findall(r"\b\w+\b", text.lower())
+    
+    
+    def calculate_tf(self, max_chunk_size: int = 2000):
+        chunks_tf: dict[int, dict[str, int]] = {}
+        obj = Python()
+        chunks = obj.main(max_chunk_size=max_chunk_size)
+
+        for chunk in chunks:
+            path_tokens = self.tokenize(str(chunk.file_path))
+            content_tokens = self.tokenize(chunk.content)
+            tokens = path_tokens + content_tokens
+            
+            term_frequencies: dict[str, int] = {}
+
+            for word in tokens:
+                if word in term_frequencies:
+                    term_frequencies[word] += 1
+                else:
+                    term_frequencies[word] = 1
+
+            chunks_tf[chunk.chunk_id] = term_frequencies
+
+        return chunks_tf, chunks
+
+    def calculate_df(self, chunks_tf):
+        chunks_df: dict[str, int] = {}
+
+        for words in chunks_tf.values():
+            for word in words:
+                if word in chunks_df:
+                    chunks_df[word] += 1
+                else:
+                    chunks_df[word] = 1
+
+        return chunks_df
+
+    def calculate_idf(self, chunks_df, N):
+        chunks_idf: dict[str, int] = {}
+        for word, df in chunks_df.items():
+            idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
+            chunks_idf[word] = idf
+        return chunks_idf
+
+    def prepare_statistics(self, max_chunk_size: int = 2000):
+        chunks_tf, chunks = self.calculate_tf(max_chunk_size)
+
+        chunks_df = self.calculate_df(chunks_tf)
+
+        N = len(chunks)
+
+        chunks_idf = self.calculate_idf(chunks_df, N)
+
+        chunks_len: dict[int, int] = {}
+        total_len = 0
+
+        for chunk in chunks:
+            content_tokens = self.tokenize(chunk.content)
+            path_tokens = self.tokenize(str(chunk.file_path))
+            tokens = content_tokens + path_tokens
+            chunk_length = len(tokens)
+
+            chunks_len[chunk.chunk_id] = chunk_length
+            total_len += chunk_length
+
+        avg_len = total_len / N if N else 0
+
+        return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+
+    def calculate_bm25_score(
+        self,
+        chunks: list[Chunk],
+        user_query: str,
+        chunks_tf: dict,
+        chunks_idf: dict,
+        avg_len: float,
+        chunks_len: dict
+    ) -> dict[int, float]:
+
+        STOP_WORDS = {
+            "what", "are", "the", "is", "a", "an",
+            "for", "in", "on", "of", "and", "or",
+            "to", "does", "do", "how", "which",
+            "this", "that", "with", "from"
+        }
+        tokens = [
+            token
+            for token in self.tokenize(user_query)
+            if token not in STOP_WORDS
+        ]
+        bm25_scores: dict[int, float] = {}
+        if avg_len == 0:
+            return {}
+        for chunk in chunks:
+            score = 0.0
+            for token in tokens:
+                """We handle if a word doesn't appear in the chunks,
+                returns 0 in both TF and IDF"""
+                tf = chunks_tf[chunk.chunk_id].get(token, 0)
+                idf = chunks_idf.get(token, 0)
+                chunk_length = chunks_len[chunk.chunk_id]
+                k1 = 1.5
+                b = 0.75
+
+                numerator = tf * (k1 + 1)
+                denominator = tf + k1 * (
+                    1 - b + b * (chunk_length / avg_len)
+                )
+                score += idf * (numerator / denominator)
+            bm25_scores[chunk.chunk_id] = score
+        return bm25_scores
+
+    """this function return the top k chunks the more relevant the user's query"""
+    def select_topk(
+        self,
+        bm25_scores: dict[int, float],
+        k: int,
+        chunks: list[Chunk]
+    ) -> list[Chunk]:
+
+        sorted_scores = sorted(
+            bm25_scores.items(),
+            key=lambda item: item[1],
+            reverse=True
+        )
+
+        top_k = sorted_scores[:k]
+
+        chunks_by_id = {
+            chunk.chunk_id: chunk
+            for chunk in chunks
+        }
+
+        top_chunks = [
+            chunks_by_id[chunk_id]
+            for chunk_id, score in top_k
+            if chunk_id in chunks_by_id
+        ]
+
+        return top_chunks
+
+
+class IndexerSaver:
+    def save_index(
+        self,
+        chunks: list[Chunk],
+        chunks_tf: dict,
+        chunks_df: dict,
+        chunks_idf: dict,
+        avg_len: float,
+        chunks_len: dict,
+        processed_dir: Path = Path("data/processed")
+    ) -> None:
+        """(parents=True) means before creating target dir
+        ,create all the missing parents too"""
+
+        """If the directory already exists, don't raise an error. Just continue."""
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        """model_dump() convert python object into normal python dict"""
+        chunks_data = [
+            chunk.model_dump(mode="json")
+            for chunk in chunks
+        ]
+        chunks_path = processed_dir / "chunks.json"
+        """ensure_ascii=True convert the special characters into a sequence of characters,
+        but ensure_ascii=False keep this special as the original value"""
+        with chunks_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                chunks_data,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+        statistics = {
+            "chunks_tf": chunks_tf,
+            "chunks_df": chunks_df,
+            "chunks_idf": chunks_idf,
+            "avg_len": avg_len,
+            "chunks_len": chunks_len
+        }
+        statistics_path = processed_dir / "statistics.json"
+        with statistics_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                statistics,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+        print("Ingestion complete! Indices saved under data/processed")
+
+    def load_index(self):
+        chunks_path = Path("data/processed/chunks.json")
+        statistics_path = Path("data/processed/statistics.json")
+
+        with chunks_path.open("r", encoding="utf-8") as file:
+            chunks_data = json.load(file)
+
+        with statistics_path.open("r", encoding="utf-8") as file:
+            statistics = json.load(file)
+
+        chunks = [
+            Chunk(**chunk_data)
+            for chunk_data in chunks_data
+        ]
+
+        chunks_tf = {
+            int(chunk_id): words
+            for chunk_id, words in statistics["chunks_tf"].items()
+        }
+
+        chunks_df = statistics["chunks_df"]
+        chunks_idf = statistics["chunks_idf"]
+        avg_len = statistics["avg_len"]
+
+        chunks_len = {
+            int(chunk_id): length
+            for chunk_id, length in statistics["chunks_len"].items()
+        }
+
+        return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+
+
+class Search:
+    def top_k(self, user_query: str, k: int):
+        if not user_query.strip() or k <= 0:
+            return []
+
+        indexer = IndexerSaver()
+
+        (
+            chunks,
+            chunks_tf,
+            chunks_df,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        ) = indexer.load_index()
+
+        index = Indexing()
+
+        scores = index.calculate_bm25_score(
+            chunks,
+            user_query,
+            chunks_tf,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        )
+        bm25_scores = {}
+        for chunk_id, score in scores.items():
+            if score > 0:
+                bm25_scores[chunk_id] = score
+
+        top_chunks = index.select_topk(
+            bm25_scores,
+            k,
+            chunks
+        )
+        return top_chunks
+
+
+def index(max_chunk_size:int = 2000):
+    """Build the index and save it to data/processed."""
+    index_obj = Indexing()
+    saver = IndexerSaver()
+    try:
+        (
+            chunks,
+            chunks_tf,
+            chunks_df,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        ) = index_obj.prepare_statistics(max_chunk_size)
+    except ValueError as e:
+        print(f"Error: {e}")
+        exit(1)
+    saver.save_index(
+        chunks,
+        chunks_tf,
+        chunks_df,
+        chunks_idf,
+        avg_len,
+        chunks_len
+    )
+
+
+def search(query: str, k: int = 5):
+    """Search the saved index and return the top-k chunks."""
+    searcher = Search()
+    results = searcher.top_k(query, k)
+    if not results:
+        print("No relevant chunks found.")
+        return
+    for chunk in results:
+        print(f"\nFile: {chunk.file_path}")
+        print(f"Character range: {chunk.start_char} - {chunk.end_char}")
+        print(f"Content:\n{chunk.content}")
+        print("-" * 60)
+
+
+if __name__ == "__main__":
+    index()from src.chunking.python_chunker import Python
+import re
+import math
+from src.chunking.chunk import Chunk
+import json
+from pathlib import Path
+
+
+
+
+class Indexing:
+    
+    def tokenize(self, text: str) -> list[str]:
+        text = text.replace("_", " ")
+        text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+        text = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", text)
+        return re.findall(r"\b\w+\b", text.lower())
+    
+    
+    def calculate_tf(self, max_chunk_size: int = 2000):
+        chunks_tf: dict[int, dict[str, int]] = {}
+        obj = Python()
+        chunks = obj.main(max_chunk_size=max_chunk_size)
+
+        for chunk in chunks:
+            path_tokens = self.tokenize(str(chunk.file_path))
+            content_tokens = self.tokenize(chunk.content)
+            tokens = path_tokens + content_tokens
+            
+            term_frequencies: dict[str, int] = {}
+
+            for word in tokens:
+                if word in term_frequencies:
+                    term_frequencies[word] += 1
+                else:
+                    term_frequencies[word] = 1
+
+            chunks_tf[chunk.chunk_id] = term_frequencies
+
+        return chunks_tf, chunks
+
+    def calculate_df(self, chunks_tf):
+        chunks_df: dict[str, int] = {}
+
+        for words in chunks_tf.values():
+            for word in words:
+                if word in chunks_df:
+                    chunks_df[word] += 1
+                else:
+                    chunks_df[word] = 1
+
+        return chunks_df
+
+    def calculate_idf(self, chunks_df, N):
+        chunks_idf: dict[str, int] = {}
+        for word, df in chunks_df.items():
+            idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
+            chunks_idf[word] = idf
+        return chunks_idf
+
+    def prepare_statistics(self, max_chunk_size: int = 2000):
+        chunks_tf, chunks = self.calculate_tf(max_chunk_size)
+
+        chunks_df = self.calculate_df(chunks_tf)
+
+        N = len(chunks)
+
+        chunks_idf = self.calculate_idf(chunks_df, N)
+
+        chunks_len: dict[int, int] = {}
+        total_len = 0
+
+        for chunk in chunks:
+            content_tokens = self.tokenize(chunk.content)
+            path_tokens = self.tokenize(str(chunk.file_path))
+            tokens = content_tokens + path_tokens
+            chunk_length = len(tokens)
+
+            chunks_len[chunk.chunk_id] = chunk_length
+            total_len += chunk_length
+
+        avg_len = total_len / N if N else 0
+
+        return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+
+    def calculate_bm25_score(
+        self,
+        chunks: list[Chunk],
+        user_query: str,
+        chunks_tf: dict,
+        chunks_idf: dict,
+        avg_len: float,
+        chunks_len: dict
+    ) -> dict[int, float]:
+
+        STOP_WORDS = {
+            "what", "are", "the", "is", "a", "an",
+            "for", "in", "on", "of", "and", "or",
+            "to", "does", "do", "how", "which",
+            "this", "that", "with", "from"
+        }
+        tokens = [
+            token
+            for token in self.tokenize(user_query)
+            if token not in STOP_WORDS
+        ]
+        bm25_scores: dict[int, float] = {}
+        if avg_len == 0:
+            return {}
+        for chunk in chunks:
+            score = 0.0
+            for token in tokens:
+                """We handle if a word doesn't appear in the chunks,
+                returns 0 in both TF and IDF"""
+                tf = chunks_tf[chunk.chunk_id].get(token, 0)
+                idf = chunks_idf.get(token, 0)
+                chunk_length = chunks_len[chunk.chunk_id]
+                k1 = 1.5
+                b = 0.75
+
+                numerator = tf * (k1 + 1)
+                denominator = tf + k1 * (
+                    1 - b + b * (chunk_length / avg_len)
+                )
+                score += idf * (numerator / denominator)
+            bm25_scores[chunk.chunk_id] = score
+        return bm25_scores
+
+    """this function return the top k chunks the more relevant the user's query"""
+    def select_topk(
+        self,
+        bm25_scores: dict[int, float],
+        k: int,
+        chunks: list[Chunk]
+    ) -> list[Chunk]:
+
+        sorted_scores = sorted(
+            bm25_scores.items(),
+            key=lambda item: item[1],
+            reverse=True
+        )
+
+        top_k = sorted_scores[:k]
+
+        chunks_by_id = {
+            chunk.chunk_id: chunk
+            for chunk in chunks
+        }
+
+        top_chunks = [
+            chunks_by_id[chunk_id]
+            for chunk_id, score in top_k
+            if chunk_id in chunks_by_id
+        ]
+
+        return top_chunks
+
+
+class IndexerSaver:
+    def save_index(
+        self,
+        chunks: list[Chunk],
+        chunks_tf: dict,
+        chunks_df: dict,
+        chunks_idf: dict,
+        avg_len: float,
+        chunks_len: dict,
+        processed_dir: Path = Path("data/processed")
+    ) -> None:
+        """(parents=True) means before creating target dir
+        ,create all the missing parents too"""
+
+        """If the directory already exists, don't raise an error. Just continue."""
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        """model_dump() convert python object into normal python dict"""
+        chunks_data = [
+            chunk.model_dump(mode="json")
+            for chunk in chunks
+        ]
+        chunks_path = processed_dir / "chunks.json"
+        """ensure_ascii=True convert the special characters into a sequence of characters,
+        but ensure_ascii=False keep this special as the original value"""
+        with chunks_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                chunks_data,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+        statistics = {
+            "chunks_tf": chunks_tf,
+            "chunks_df": chunks_df,
+            "chunks_idf": chunks_idf,
+            "avg_len": avg_len,
+            "chunks_len": chunks_len
+        }
+        statistics_path = processed_dir / "statistics.json"
+        with statistics_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                statistics,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+        print("Ingestion complete! Indices saved under data/processed")
+
+    def load_index(self):
+        chunks_path = Path("data/processed/chunks.json")
+        statistics_path = Path("data/processed/statistics.json")
+
+        with chunks_path.open("r", encoding="utf-8") as file:
+            chunks_data = json.load(file)
+
+        with statistics_path.open("r", encoding="utf-8") as file:
+            statistics = json.load(file)
+
+        chunks = [
+            Chunk(**chunk_data)
+            for chunk_data in chunks_data
+        ]
+
+        chunks_tf = {
+            int(chunk_id): words
+            for chunk_id, words in statistics["chunks_tf"].items()
+        }
+
+        chunks_df = statistics["chunks_df"]
+        chunks_idf = statistics["chunks_idf"]
+        avg_len = statistics["avg_len"]
+
+        chunks_len = {
+            int(chunk_id): length
+            for chunk_id, length in statistics["chunks_len"].items()
+        }
+
+        return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
+
+
+class Search:
+    def top_k(self, user_query: str, k: int):
+        if not user_query.strip() or k <= 0:
+            return []
+
+        indexer = IndexerSaver()
+
+        (
+            chunks,
+            chunks_tf,
+            chunks_df,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        ) = indexer.load_index()
+
+        index = Indexing()
+
+        scores = index.calculate_bm25_score(
+            chunks,
+            user_query,
+            chunks_tf,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        )
+        bm25_scores = {}
+        for chunk_id, score in scores.items():
+            if score > 0:
+                bm25_scores[chunk_id] = score
+
+        top_chunks = index.select_topk(
+            bm25_scores,
+            k,
+            chunks
+        )
+        return top_chunks
+
+
+def index(max_chunk_size:int = 2000):
+    """Build the index and save it to data/processed."""
+    index_obj = Indexing()
+    saver = IndexerSaver()
+    try:
+        (
+            chunks,
+            chunks_tf,
+            chunks_df,
+            chunks_idf,
+            avg_len,
+            chunks_len
+        ) = index_obj.prepare_statistics(max_chunk_size)
+    except ValueError as e:
+        print(f"Error: {e}")
+        exit(1)
+    saver.save_index(
+        chunks,
+        chunks_tf,
+        chunks_df,
+        chunks_idf,
+        avg_len,
+        chunks_len
+    )
+
+
+def search(query: str, k: int = 5):
+    """Search the saved index and return the top-k chunks."""
+    searcher = Search()
+    results = searcher.top_k(query, k)
+    if not results:
+        print("No relevant chunks found.")
+        return
+    for chunk in results:
+        print(f"\nFile: {chunk.file_path}")
+        print(f"Character range: {chunk.start_char} - {chunk.end_char}")
+        print(f"Content:\n{chunk.content}")
+        print("-" * 60)
+
+
+if __name__ == "__main__":
+    index()

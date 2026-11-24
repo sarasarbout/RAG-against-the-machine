@@ -104,8 +104,8 @@ def pipeline():
 rag = RagPipeline()
 
 chunks = rag.retrieve(
-    "What determines whether vLLM's sampler returns Pythonized results or deferred Pythonization arguments?",
+     "What activation formats does the fused batched MoE layer return in vLLM?",
     k=5
 )
-answer = rag.answer_question("What determines whether vLLM's sampler returns Pythonized results or deferred Pythonization arguments?")
+answer = rag.answer_question( "What activation formats does the fused batched MoE layer return in vLLM?")
 print(f"{answer}")

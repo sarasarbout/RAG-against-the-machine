@@ -36,5 +36,3 @@ class MinimalAnswer(MinimalSearchResults):
 class StudentSearchResults(BaseModel):
     search_results: List[MinimalSearchResults]
     k: int
-
-
