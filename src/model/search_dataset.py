@@ -1,3 +1,4 @@
+
 from src.model.dataset_loader import load_dataset
 from src.pipeline.rag_pipeline import Search
 from src.model.models import (
@@ -9,39 +10,56 @@ from pathlib import Path
 import json
 
 
-def search_dataset(file_path: str, k: int = 5):
+def search_dataset(
+    dataset_path: str,
+    k: int = 5,
+    save_directory: str = "data/processed",
+):
     searcher = Search()
-    questions = load_dataset(file_path)
+    questions = load_dataset(dataset_path)
     all_results = []
 
     for question in questions:
-        results = searcher.top_k(question.question, k=5)
+        results = searcher.top_k(question.question, k=k)
         retrieved_sources = []
 
         for result in results:
             source = MinimalSource(
                 file_path=str(
-                    Path(result.file_path).resolve().relative_to(Path.cwd().resolve())
+                    Path(result.file_path).resolve().relative_to(
+                        Path.cwd().resolve()
+                    )
                 ),
                 first_character_index=result.start_char,
                 last_character_index=result.end_char,
             )
             retrieved_sources.append(source)
+
         search_results = MinimalSearchResults(
             question_id=question.question_id,
             question=question.question,
             retrieved_sources=retrieved_sources,
         )
         all_results.append(search_results)
-    return StudentSearchResults(
+
+    student_results = StudentSearchResults(
         search_results=all_results,
-        k=k
+        k=k,
     )
 
+    output_directory = Path(save_directory)
+    output_directory.mkdir(parents=True, exist_ok=True)
 
-if __name__ == "__main__":
-    results = search_dataset(
-        "data/datasets/AnsweredQuestions/dataset_docs_public.json"
-    )
-    with open("data/processed/search_results_docs.json", "w", encoding="utf-8") as file:
-        json.dump(results.model_dump(), file, indent=4,ensure_ascii=False)
+    output_file = output_directory / "search_results.json"
+
+    with open(output_file, "w", encoding="utf-8") as file:
+        json.dump(
+            student_results.model_dump(),
+            file,
+            indent=4,
+            ensure_ascii=False,
+        )
+
+    print(f"Search results saved to: {output_file}")
+
+    return student_results
