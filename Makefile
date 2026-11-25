@@ -42,6 +42,6 @@ clean:
 
 answer:
 	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k -5
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k 5
 
 search:

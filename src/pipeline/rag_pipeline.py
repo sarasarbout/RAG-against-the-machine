@@ -10,6 +10,7 @@ from src.model.models import (
     StudentSearchResultsAndAnswer,
 )
 from src.utils.util import check_query, validate_k
+from tqdm import tqdm
 
 class RagPipeline:
     def __init__(self):
@@ -96,7 +97,7 @@ class RagPipeline:
         output_directory = Path(save_directory)
         output_directory.mkdir(parents=True, exist_ok=True)
 
-        for dataset_path in dataset_paths:
+        for dataset_path in tqdm(dataset_paths, desc="Answer the unanswered questions", unit="Dataset"):
 
             with open(dataset_path, "r", encoding="utf-8") as file:
                 data = json.load(file)
@@ -175,7 +176,7 @@ def answer_dataset(
 
 def answer(query, k:int):
     check_query(query)
-    validate_k(k)
+    # validate_k(k)
     rag = RagPipeline()
     answer = rag.answer_question(query, k)
     return answer

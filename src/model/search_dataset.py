@@ -8,6 +8,7 @@ from src.model.models import (
 )
 from pathlib import Path
 import json
+from tqdm import tqdm
 
 
 def search_dataset(
@@ -20,7 +21,7 @@ def search_dataset(
     questions = load_dataset(dataset_path)
     all_results = []
 
-    for question in questions:
+    for question in tqdm(questions, desc="Process answered results", unit="question"):
         results = searcher.top_k(question.question, k=k)
         retrieved_sources = []
 
