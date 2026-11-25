@@ -14,6 +14,7 @@ def search_dataset(
     dataset_path: str,
     k: int = 5,
     save_directory: str = "data/processed",
+    filename: str = "search_results.json"
 ):
     searcher = Search()
     questions = load_dataset(dataset_path)
@@ -49,10 +50,9 @@ def search_dataset(
 
     output_directory = Path(save_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
+    output_file = output_directory / filename
 
-    output_file = output_directory / "search_results.json"
-
-    with open(output_file, "w", encoding="utf-8") as file:
+    with output_file.open("w", encoding="utf-8") as file:
         json.dump(
             student_results.model_dump(),
             file,

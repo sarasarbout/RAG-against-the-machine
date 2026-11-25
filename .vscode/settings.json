@@ -1,4 +1,3 @@
 {
-    "cmake.sourceDirectory": "/home/sasarbou/Desktop/rag/vllm-0.10.1",
-    "C_Cpp.dimInactiveRegions": true
+    "cmake.sourceDirectory": "/goinfre/sasarbou/RAG-against-the-machine/data/raw/vllm-0.10.1"
 }

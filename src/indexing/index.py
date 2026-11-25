@@ -301,19 +301,5 @@ def index(max_chunk_size:int = 2000):
     )
 
 
-def search(query: str, k: int = 5):
-    """Search the saved index and return the top-k chunks."""
-    searcher = Search()
-    results = searcher.top_k(query, k)
-    if not results:
-        print("No relevant chunks found.")
-        return
-    for chunk in results:
-        print(f"\nFile: {chunk.file_path}")
-        print(f"Character range: {chunk.start_char} - {chunk.end_char}")
-        print(f"Content:\n{chunk.content}")
-        print("-" * 60)
-
-
 if __name__ == "__main__":
     index()

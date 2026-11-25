@@ -1,13 +1,45 @@
+PROJECT_DIR := /goinfre/sasarbou/RAG-against-the-machine
+PYTHON := $(PROJECT_DIR)/.venv/bin/python
+HF_HOME := /goinfre/sasarbou/huggingface-cache
+
 index:
-	/goinfre/$USER/rag-venv/bin/python -m src index
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src index
 
 search:
-	/goinfre/$USER/rag-venv/bin/python -m src search "what is vLLM?"
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search "$(QUERY)"
+
+answer_docs:
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer_dataset \
+		--dataset_paths '["data/datasets/UnansweredQuestions/dataset_docs_public.json"]' \
+		--save_directory data/output/search_results_and_answer/UnansweredQuestions \
+		--k 5
+
+answer_code:
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer_dataset \
+		--dataset_paths '["data/datasets/UnansweredQuestions/dataset_code_public.json"]' \
+		--save_directory data/output/search_results_and_answer/UnansweredQuestions \
+		--k 5
+search_dataset:
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/processed --filename dataset_results_docs.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/processed --filename dataset_results_code.json
 
 install:
-	uv add torch --index pytorch-cpu=https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
-	UV_PROJECT_ENVIRONMENT=/goinfre/$USER/rag-venv uv add transformers
+	uv lock
+	uv sync --locked
 
 run:
-	export UV_PROJECT_ENVIRONMENT=/goinfre/$USER/rag-venv
-	/goinfre/$USER/rag-venv/bin/python -m src pipeline
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src pipeline
+
+clean:
+	rm -rf src/__pycache__
+	rm -rf src/chunking/__pycache__
+	rm -rf src/cli/__pycache__
+	rm -rf src/evaluation/__pycache__
+	rm -rf src/indexing/__pycache__
+	rm -rf src/ingestion/__pycache__
+	rm -rf src/model/__pycache__
+	rm -rf src/pipeline/__pycache__
+
+answer:
+	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k 5
