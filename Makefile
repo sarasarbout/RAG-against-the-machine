@@ -2,7 +2,7 @@ index:
 	/goinfre/$USER/rag-venv/bin/python -m src index
 
 search:
-	/goinfre/$USER/rag-venv/bin/python -m src search "cuda"
+	/goinfre/$USER/rag-venv/bin/python -m src search "what is vLLM?"
 
 install:
 	uv add torch --index pytorch-cpu=https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match

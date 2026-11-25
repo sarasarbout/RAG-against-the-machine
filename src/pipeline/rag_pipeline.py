@@ -1,6 +1,13 @@
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from src.indexing.index import Search
+import json
+from pathlib import Path
+from src.model.models import (
+    MinimalAnswer,
+    StudentSearchResults,
+    StudentSearchResultsAndAnswer,
+)
 
 
 class RagPipeline:
@@ -94,18 +101,58 @@ class RagPipeline:
         return answer
         
 
-    def answer_dataset(self, dataset_path: str, save_directoy: str):
-        pass
+    def answer_dataset(self, student_search_results: str, save_directoy: str, output_filename:str = "answers.json"):
+        with open(student_search_results, "r", encoding="utf-8") as file:
+            data = json.load(file)
+        search_results = StudentSearchResults.model_validate(data)
+        answered_questions = []
+        for result in search_results.search_results:
+            context_parts = []
+            for source in result.retrieved_sources:
+                file_path = Path(source.file_path)
+                with file_path.open("r", encoding="utf-8") as file:
+                    content = file.read()
+                context_parts.append(
+                    content[
+                        source.first_character_index:
+                            source.last_character_index
+                    ]
+                )
+                context = "\n\n".join(context_parts)
+                answer = self.generate_answer(result.question, context)
+                answered_question = MinimalAnswer(
+                    question_id=result.question_id,
+                    question=result.question,
+                    retrieved_sources=result.retrieved_sources,
+                    answer=answer,
+                )
+                answered_questions.append(answered_question)
+            final_results = StudentSearchResultsAndAnswer(
+                search_results=answered_questions,
+                k=search_results.k,
+            )
+            output_directory = Path(save_directoy)
+            output_directory.mkdir(parents=True, exist_ok=True)
+            output_file = output_directory / output_filename
+            with output_file.open("w", encoding="utf-8") as file:
+                json.dump(
+                    final_results.model_dump(),
+                    file,
+                    indent=4,
+                    ensure_ascii=False,
+                )
+            print(f"Answers saved to {output_file}")
+            return final_results
 
+    
 
-def pipeline():
-    pass
+if __name__ == "__main__":
+    rag = RagPipeline()
+    query = "What activation formats does the fused batched MoE layer return in vLLM?"
 
-rag = RagPipeline()
-
-chunks = rag.retrieve(
-     "What activation formats does the fused batched MoE layer return in vLLM?",
-    k=5
-)
-answer = rag.answer_question( "What activation formats does the fused batched MoE layer return in vLLM?")
-print(f"{answer}")
+    chunks = rag.retrieve(
+        query,
+        k=5
+    )
+    answer = rag.answer_question(query, k=5)
+    print(answer)

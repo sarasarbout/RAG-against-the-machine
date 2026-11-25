@@ -1,6 +1,6 @@
 
 from src.model.dataset_loader import load_dataset
-from src.pipeline.rag_pipeline import Search
+from src.indexing.index import Search
 from src.model.models import (
     MinimalSource,
     MinimalSearchResults,
@@ -59,7 +59,5 @@ def search_dataset(
             indent=4,
             ensure_ascii=False,
         )
-
-    print(f"Search results saved to: {output_file}")
 
     return student_results
