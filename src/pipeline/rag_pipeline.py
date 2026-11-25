@@ -9,7 +9,7 @@ from src.model.models import (
     MinimalSource,
     StudentSearchResultsAndAnswer,
 )
-
+from src.utils.util import check_query, validate_k
 
 class RagPipeline:
     def __init__(self):
@@ -174,12 +174,8 @@ def answer_dataset(
     )
 
 def answer(query, k:int):
-    if not isinstance(query, str) or not query:
-        print("user's query is empty")
-        sys.exit(1)
-    if k <= 0:
-        print("'K' value must be a positive number > 0")
-        sys.exit(1)
+    check_query(query)
+    validate_k(k)
     rag = RagPipeline()
     answer = rag.answer_question(query, k)
     return answer

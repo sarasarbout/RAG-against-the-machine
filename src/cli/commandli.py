@@ -4,6 +4,7 @@ import sys
 from src.indexing.index import index, top_k
 from src.pipeline.rag_pipeline import answer_dataset, answer
 from src.model.search_dataset import search_dataset
+from src.evaluation.evaluator import recall
 
 
 
@@ -15,6 +16,7 @@ def main():
             "answer_dataset": answer_dataset,
             "answer": answer,
             "search": top_k,
+            "evaluate": recall
         })
     except ValueError as e:
         print(f"Error: {e}")

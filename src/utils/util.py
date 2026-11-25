@@ -1,4 +1,4 @@
-def validate_k(k:int, chunks_len) -> None:
+def validate_k(k:int, chunks_len=0) -> None:
     if k <= 0 or k > chunks_len:
         raise ValueError("K must be a positive integer <= chunks_len")
 
