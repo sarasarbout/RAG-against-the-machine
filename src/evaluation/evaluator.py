@@ -24,7 +24,7 @@ def compare_sources(original_dataset, retrieved_dataset):
     for question in tqdm(original_dataset.rag_questions, desc="evaluating with recall", unit="evaluate"):
         found_match = False
 
-        for result in retrieved_dataset.search_results:
+        for result in tqdm(retrieved_dataset.search_results, desc="evaluating with recall", unit="recall"):
             if question.question_id == result.question_id:
 
                 expected_sources = question.sources
