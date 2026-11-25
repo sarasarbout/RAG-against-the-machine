@@ -4,8 +4,9 @@ import math
 from src.chunking.chunk import Chunk
 import json
 from pathlib import Path
-
-
+from typing import List
+import sys
+from src.utils.util import validate_k, validate_chunk_size,check_query
 
 
 class Indexing:
@@ -17,7 +18,8 @@ class Indexing:
         return re.findall(r"\b\w+\b", text.lower())
 
 
-    def calculate_tf(self, max_chunk_size: int = 2000):
+    def calculate_tf(self, max_chunk_size: int = 4444):
+        validate_chunk_size(max_chunk_size)
         chunks_tf: dict[int, dict[str, int]] = {}
         obj = Python()
         chunks = obj.main(max_chunk_size=max_chunk_size)
@@ -59,8 +61,11 @@ class Indexing:
         return chunks_idf
 
     def prepare_statistics(self, max_chunk_size: int = 2000):
-        chunks_tf, chunks = self.calculate_tf(max_chunk_size)
-
+        validate_chunk_size(max_chunk_size)
+        try:
+            chunks_tf, chunks = self.calculate_tf(max_chunk_size)
+        except ValueError as e:
+            print(f"Error: {e}")
         chunks_df = self.calculate_df(chunks_tf)
 
         N = len(chunks)
@@ -92,6 +97,7 @@ class Indexing:
         avg_len: float,
         chunks_len: dict
     ) -> dict[int, float]:
+        check_query(user_query)
 
         STOP_WORDS = {
             "what", "are", "the", "is", "a", "an",
@@ -238,6 +244,7 @@ class IndexerSaver:
 
 class Search:
     def top_k(self, user_query: str, k: int):
+        check_query(user_query)
         if not user_query.strip() or k <= 0:
             return []
 
@@ -251,17 +258,21 @@ class Search:
             avg_len,
             chunks_len
         ) = indexer.load_index()
+        validate_k(k, len(chunks))
 
         index = Indexing()
-
-        scores = index.calculate_bm25_score(
-            chunks,
-            user_query,
-            chunks_tf,
-            chunks_idf,
-            avg_len,
-            chunks_len
-        )
+        try:
+            scores = index.calculate_bm25_score(
+                chunks,
+                user_query,
+                chunks_tf,
+                chunks_idf,
+                avg_len,
+                chunks_len
+            )
+        except ValueError as e:
+            print(f"Error: {e}")
+            sys.exit(1)
         bm25_scores = {}
         for chunk_id, score in scores.items():
             if score > 0:
@@ -275,7 +286,8 @@ class Search:
         return top_chunks
 
 
-def index(max_chunk_size:int = 2000):
+def index(max_chunk_size:int = 2000, k:int = 5):
+    validate_chunk_size(max_chunk_size)
     """Build the index and save it to data/processed."""
     index_obj = Indexing()
     saver = IndexerSaver()
@@ -291,6 +303,7 @@ def index(max_chunk_size:int = 2000):
     except ValueError as e:
         print(f"Error: {e}")
         exit(1)
+    validate_k(k, len(chunks))
     saver.save_index(
         chunks,
         chunks_tf,
@@ -301,5 +314,13 @@ def index(max_chunk_size:int = 2000):
     )
 
 
-if __name__ == "__main__":
-    index()
+def top_k(query: str, k:int = 5) -> List[Chunk]:
+    searcher = Search()
+    validate_k(k, len_chunks)
+    check_query(query)
+    try:
+        top_chunks = searcher.top_k(query, k)
+    except ValueError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+    return top_chunks

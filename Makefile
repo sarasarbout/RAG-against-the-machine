@@ -3,7 +3,7 @@ PYTHON := $(PROJECT_DIR)/.venv/bin/python
 HF_HOME := /goinfre/sasarbou/huggingface-cache
 
 index:
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src index
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src index -k 5
 
 search:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src search "$(QUERY)"
@@ -42,4 +42,6 @@ clean:
 
 answer:
 	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k 5
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k -5
+
+search:
