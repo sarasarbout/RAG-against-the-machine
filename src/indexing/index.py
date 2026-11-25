@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import List
 import sys
 from src.utils.util import validate_k, validate_chunk_size,check_query
+from tqdm import tqdm
+
 
 
 class Indexing:
@@ -24,7 +26,7 @@ class Indexing:
         obj = Python()
         chunks = obj.main(max_chunk_size=max_chunk_size)
 
-        for chunk in chunks:
+        for chunk in tqdm(chunks, desc="calculating tf", unit="tf"):
             path_tokens = self.tokenize(str(chunk.file_path))
             content_tokens = self.tokenize(chunk.content)
             tokens = path_tokens + content_tokens
@@ -44,7 +46,7 @@ class Indexing:
     def calculate_df(self, chunks_tf):
         chunks_df: dict[str, int] = {}
 
-        for words in chunks_tf.values():
+        for words in tqdm(chunks_tf.values(), desc="calculate df", unit="df"):
             for word in words:
                 if word in chunks_df:
                     chunks_df[word] += 1
@@ -55,7 +57,7 @@ class Indexing:
 
     def calculate_idf(self, chunks_df, N):
         chunks_idf: dict[str, int] = {}
-        for word, df in chunks_df.items():
+        for word, df in tqdm(chunks_df.items(), desc="calculate idf", unit="idf"):
             idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
             chunks_idf[word] = idf
         return chunks_idf
@@ -75,7 +77,7 @@ class Indexing:
         chunks_len: dict[int, int] = {}
         total_len = 0
 
-        for chunk in chunks:
+        for chunk in tqdm(chunks, desc="preapre statistics", unit="statistics"):
             content_tokens = self.tokenize(chunk.content)
             path_tokens = self.tokenize(str(chunk.file_path))
             tokens = content_tokens + path_tokens
@@ -113,7 +115,7 @@ class Indexing:
         bm25_scores: dict[int, float] = {}
         if avg_len == 0:
             return {}
-        for chunk in chunks:
+        for chunk in tqdm(chunks, desc="Calculate bm25", unit="bm25"):
             score = 0.0
             for token in tokens:
                 """We handle if a word doesn't appear in the chunks,
@@ -274,7 +276,7 @@ class Search:
             print(f"Error: {e}")
             sys.exit(1)
         bm25_scores = {}
-        for chunk_id, score in scores.items():
+        for chunk_id, score in tqdm(scores.items(), desc="calculating the top k chunks", unit="top chunks"):
             if score > 0:
                 bm25_scores[chunk_id] = score
 

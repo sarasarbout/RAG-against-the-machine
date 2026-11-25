@@ -1,6 +1,7 @@
 
 from src.model.models import StudentSearchResults, RagDataset
 import json
+from tqdm import tqdm
 
 
 def load_both(results_path, datasets_path):
@@ -20,7 +21,7 @@ def compare_sources(original_dataset, retrieved_dataset):
     successful_questions = 0
     qts_len = len(original_dataset.rag_questions)
 
-    for question in original_dataset.rag_questions:
+    for question in tqdm(original_dataset.rag_questions, desc="evaluating with recall", unit="evaluate"):
         found_match = False
 
         for result in retrieved_dataset.search_results:
