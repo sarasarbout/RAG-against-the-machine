@@ -70,9 +70,9 @@ if __name__ == "__main__":
     print(f"Recall@5: {recall:.2f}%")
 
 
-def recall(student_search_results_path: str, dataset_path: str):
+def recall(student_search_results: str, dataset_path: str):
     original, retrieved = load_both(
-        student_search_results_path,
+        student_search_results,
         dataset_path
     )
     return compare_sources(original, retrieved)

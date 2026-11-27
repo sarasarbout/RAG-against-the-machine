@@ -7,5 +7,5 @@ def validate_chunk_size(max_chunks_size) -> None:
         raise ValueError("'max_chunk_size' must be <= 2000 and > 0")
 
 def check_query(query: str) -> None:
-    if not isinstance(query, str) or not query:
-        raise ValueError("user's query must be a valid string")
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("Query must be a non-empty string.")

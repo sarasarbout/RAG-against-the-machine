@@ -1,6 +1,6 @@
-PROJECT_DIR := /goinfre/sasarbou/RAG-against-the-machine
+PROJECT_DIR := /Users/sarasarbout/Desktop/rag
 PYTHON := $(PROJECT_DIR)/.venv/bin/python
-HF_HOME := /goinfre/sasarbou/huggingface-cache
+HF_HOME := $(HOME)/huggingface-cache
 
 index:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src index -k 5
@@ -44,4 +44,6 @@ answer:
 	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k 5
 
-search:
+evaluate:
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/output/evaluation_results/UnansweredQuestions
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/output/evaluation_results/UnansweredQuestions

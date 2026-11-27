@@ -118,9 +118,9 @@
                     "last_character_index": 968
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/rocm.inc.md",
-                    "first_character_index": 9187,
-                    "last_character_index": 9324
+                    "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
+                    "first_character_index": 13830,
+                    "last_character_index": 13967
                 }
             ]
         },
@@ -129,14 +129,14 @@
             "question": "What are the differences between mm_kwargs and tok_kwargs when using the _call_hf_processor method in vLLM multimodal processing?",
             "retrieved_sources": [
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/multimodal/processing.py",
-                    "first_character_index": 34516,
-                    "last_character_index": 36514
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/minicpmv.py",
                     "first_character_index": 22731,
                     "last_character_index": 24703
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/multimodal/processing.py",
+                    "first_character_index": 34516,
+                    "last_character_index": 36514
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/llava_onevision.py",
@@ -165,14 +165,14 @@
                     "last_character_index": 140
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
-                    "first_character_index": 7431,
-                    "last_character_index": 7937
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/docs/models/supported_models.md",
                     "first_character_index": 34797,
                     "last_character_index": 34971
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
+                    "first_character_index": 7431,
+                    "last_character_index": 7937
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/models/supported_models.md",
@@ -305,8 +305,8 @@
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/google_tpu.md",
-                    "first_character_index": 5116,
-                    "last_character_index": 6331
+                    "first_character_index": 1909,
+                    "last_character_index": 2021
                 }
             ]
         },
@@ -418,14 +418,14 @@
                     "last_character_index": 4332
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/worker/worker_base.py",
-                    "first_character_index": 8927,
-                    "last_character_index": 10920
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/interfaces.py",
                     "first_character_index": 24612,
                     "last_character_index": 24768
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/worker/worker_base.py",
+                    "first_character_index": 8927,
+                    "last_character_index": 10920
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/multimodal.md",
@@ -821,14 +821,14 @@
                     "last_character_index": 125
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/examples/online_serving/structured_outputs/README.md",
-                    "first_character_index": 0,
-                    "last_character_index": 992
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/examples/offline_inference/structured_outputs.py",
                     "first_character_index": 107,
                     "last_character_index": 396
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/examples/online_serving/structured_outputs/README.md",
+                    "first_character_index": 0,
+                    "last_character_index": 992
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/examples/offline_inference/reproducibility.py",
@@ -852,14 +852,14 @@
                     "last_character_index": 3157
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/kernels/scaled_mm/__init__.py",
-                    "first_character_index": 256,
-                    "last_character_index": 369
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/tests/kernels/quantization/test_cutlass_scaled_mm.py",
                     "first_character_index": 38,
                     "last_character_index": 106
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/kernels/scaled_mm/__init__.py",
+                    "first_character_index": 256,
+                    "last_character_index": 369
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/vllm/_custom_ops.py",
@@ -945,11 +945,6 @@
                     "last_character_index": 9143
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/benchmarks/kernels/benchmark_bitblas.py",
-                    "first_character_index": 318,
-                    "last_character_index": 943
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/utils/bitblas_utils.py",
                     "first_character_index": 279,
                     "last_character_index": 313
@@ -958,6 +953,11 @@
                     "file_path": "data/raw/vllm-0.10.1/tests/models/quantization/test_bitsandbytes.py",
                     "first_character_index": 38,
                     "last_character_index": 106
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/layers/quantization/bitsandbytes.py",
+                    "first_character_index": 172,
+                    "last_character_index": 202
                 }
             ]
         },
@@ -981,9 +981,9 @@
                     "last_character_index": 2059
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/examples/online_serving/structured_outputs/README.md",
-                    "first_character_index": 0,
-                    "last_character_index": 992
+                    "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/basic.md",
+                    "first_character_index": 514,
+                    "last_character_index": 657
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/deployment/frameworks/anything-llm.md",
@@ -1008,13 +1008,13 @@
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
-                    "first_character_index": 12960,
-                    "last_character_index": 13898
+                    "first_character_index": 2709,
+                    "last_character_index": 2922
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
-                    "first_character_index": 2709,
-                    "last_character_index": 2922
+                    "first_character_index": 12960,
+                    "last_character_index": 13898
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
@@ -1229,14 +1229,14 @@
                     "last_character_index": 901
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/serving_chat.py",
-                    "first_character_index": 35852,
-                    "last_character_index": 37807
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/tests/reasoning/test_mistral_reasoning_parser.py",
                     "first_character_index": 9537,
                     "last_character_index": 10569
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/entrypoints/openai/serving_chat.py",
+                    "first_character_index": 35852,
+                    "last_character_index": 37807
                 }
             ]
         },
@@ -1446,14 +1446,14 @@
                     "last_character_index": 10339
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/RELEASE.md",
-                    "first_character_index": 383,
-                    "last_character_index": 1014
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/vllm/distributed/device_communicators/pynccl_wrapper.py",
                     "first_character_index": 1205,
                     "last_character_index": 1280
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/RELEASE.md",
+                    "first_character_index": 383,
+                    "last_character_index": 1014
                 }
             ]
         },
@@ -1472,6 +1472,11 @@
                     "last_character_index": 2005
                 },
                 {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/collect_env.py",
+                    "first_character_index": 756,
+                    "last_character_index": 1775
+                },
+                {
                     "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/rocm.inc.md",
                     "first_character_index": 2577,
                     "last_character_index": 4534
@@ -1480,11 +1485,6 @@
                     "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
                     "first_character_index": 7895,
                     "last_character_index": 9611
-                },
-                {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/collect_env.py",
-                    "first_character_index": 756,
-                    "last_character_index": 1775
                 }
             ]
         },
@@ -1880,14 +1880,14 @@
                     "last_character_index": 3425
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/features/quantization/quantized_kvcache.md",
-                    "first_character_index": 2957,
-                    "last_character_index": 4920
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/docs/features/quantization/int8.md",
                     "first_character_index": 4086,
                     "last_character_index": 4423
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/features/quantization/quantized_kvcache.md",
+                    "first_character_index": 2957,
+                    "last_character_index": 4920
                 }
             ]
         },
@@ -1963,14 +1963,14 @@
                     "last_character_index": 5015
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
-                    "first_character_index": 265,
-                    "last_character_index": 990
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/vllm/collect_env.py",
                     "first_character_index": 24109,
                     "last_character_index": 24533
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
+                    "first_character_index": 265,
+                    "last_character_index": 990
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/contributing/incremental_build.md",
@@ -2004,14 +2004,14 @@
                     "last_character_index": 25036
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/usage/troubleshooting.md",
-                    "first_character_index": 12432,
-                    "last_character_index": 13233
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/docs/models/supported_models.md",
                     "first_character_index": 0,
                     "last_character_index": 293
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/usage/troubleshooting.md",
+                    "first_character_index": 12432,
+                    "last_character_index": 13233
                 }
             ]
         },
@@ -2123,14 +2123,14 @@
                     "last_character_index": 3122
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/basic.md",
-                    "first_character_index": 642,
-                    "last_character_index": 2574
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/docs/features/quantization/fp8.md",
                     "first_character_index": 4565,
                     "last_character_index": 5631
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/contributing/model/basic.md",
+                    "first_character_index": 642,
+                    "last_character_index": 2574
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/vllm/distributed/tpu_distributed_utils.py",
@@ -2149,14 +2149,14 @@
                     "last_character_index": 2202
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/deployment/docker.md",
-                    "first_character_index": 2328,
-                    "last_character_index": 3251
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
                     "first_character_index": 7431,
                     "last_character_index": 7937
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/deployment/docker.md",
+                    "first_character_index": 2328,
+                    "last_character_index": 3251
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/getting_started/installation/gpu/cuda.inc.md",
@@ -2288,9 +2288,9 @@
                     "last_character_index": 8093
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/usage/faq.md",
-                    "first_character_index": 0,
-                    "last_character_index": 1947
+                    "file_path": "data/raw/vllm-0.10.1/examples/online_serving/gradio_openai_chatbot_webserver.py",
+                    "first_character_index": 3319,
+                    "last_character_index": 3905
                 }
             ]
         },
@@ -2367,13 +2367,13 @@
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
-                    "first_character_index": 8962,
-                    "last_character_index": 10753
+                    "first_character_index": 12960,
+                    "last_character_index": 13898
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/design/fused_moe_modular_kernel.md",
-                    "first_character_index": 12960,
-                    "last_character_index": 13898
+                    "first_character_index": 8962,
+                    "last_character_index": 10753
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/tests/kernels/moe/modular_kernel_tools/mk_objects.py",
@@ -2562,14 +2562,14 @@
                     "last_character_index": 12637
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/features/spec_decode.md",
-                    "first_character_index": 0,
-                    "last_character_index": 620
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/tests/speculative_decoding/speculators/test_eagle3.py",
                     "first_character_index": 107,
                     "last_character_index": 121
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/tests/speculative_decoding/speculators/test_eagle3.py",
+                    "first_character_index": 121,
+                    "last_character_index": 134
                 }
             ]
         },
@@ -2686,14 +2686,14 @@
                     "last_character_index": 13433
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/design/multiprocessing.md",
-                    "first_character_index": 174,
-                    "last_character_index": 634
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/tests/kernels/quantization/test_machete_mm.py",
                     "first_character_index": 940,
                     "last_character_index": 1014
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/tests/kernels/quantization/test_machete_mm.py",
+                    "first_character_index": 4122,
+                    "last_character_index": 4196
                 }
             ]
         },
@@ -2748,14 +2748,14 @@
                     "last_character_index": 244
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/hyperclovax_vision.py",
-                    "first_character_index": 13403,
-                    "last_character_index": 13855
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/docs/features/multimodal_inputs.md",
                     "first_character_index": 8460,
                     "last_character_index": 8732
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/vllm/model_executor/models/hyperclovax_vision.py",
+                    "first_character_index": 13403,
+                    "last_character_index": 13855
                 }
             ]
         },
@@ -2955,14 +2955,14 @@
                     "last_character_index": 8660
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/features/structured_outputs.md",
-                    "first_character_index": 311,
-                    "last_character_index": 2186
-                },
-                {
                     "file_path": "data/raw/vllm-0.10.1/examples/online_serving/structured_outputs/README.md",
                     "first_character_index": 0,
                     "last_character_index": 992
+                },
+                {
+                    "file_path": "data/raw/vllm-0.10.1/docs/features/structured_outputs.md",
+                    "first_character_index": 311,
+                    "last_character_index": 2186
                 },
                 {
                     "file_path": "data/raw/vllm-0.10.1/docs/features/structured_outputs.md",
@@ -3022,12 +3022,12 @@
                     "last_character_index": 1128
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/transformers_utils/chat_templates/__init__.py",
+                    "file_path": "data/raw/vllm-0.10.1/vllm/transformers_utils/chat_templates/registry.py",
                     "first_character_index": 38,
                     "last_character_index": 106
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/vllm/transformers_utils/chat_templates/registry.py",
+                    "file_path": "data/raw/vllm-0.10.1/vllm/transformers_utils/chat_templates/__init__.py",
                     "first_character_index": 38,
                     "last_character_index": 106
                 },
@@ -3063,9 +3063,9 @@
                     "last_character_index": 1215
                 },
                 {
-                    "file_path": "data/raw/vllm-0.10.1/docs/models/generative_models.md",
-                    "first_character_index": 0,
-                    "last_character_index": 464
+                    "file_path": "data/raw/vllm-0.10.1/vllm/engine/llm_engine.py",
+                    "first_character_index": 3473,
+                    "last_character_index": 3970
                 }
             ]
         },
