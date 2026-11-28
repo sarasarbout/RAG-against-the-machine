@@ -45,5 +45,5 @@ answer:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k 5
 
 evaluate:
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/output/evaluation_results/UnansweredQuestions
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/output/evaluation_results/UnansweredQuestions
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --student_search_results data/processed/dataset_results_docs.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --student_search_results data/processed/dataset_results_code.json

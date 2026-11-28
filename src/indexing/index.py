@@ -105,7 +105,7 @@ class Indexing:
             "what", "are", "the", "is", "a", "an",
             "for", "in", "on", "of", "and", "or",
             "to", "does", "do", "how", "which",
-            "this", "that", "with", "from"
+            "this", "that", "with", "from", " "
         }
         tokens = [
             token
@@ -123,8 +123,8 @@ class Indexing:
                 tf = chunks_tf[chunk.chunk_id].get(token, 0)
                 idf = chunks_idf.get(token, 0)
                 chunk_length = chunks_len[chunk.chunk_id]
-                k1 = 1.5
-                b = 0.75
+                k1 = 0.5
+                b = 0.5
 
                 numerator = tf * (k1 + 1)
                 denominator = tf + k1 * (
