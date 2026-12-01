@@ -12,3 +12,5 @@
 - https://www.youtube.com/watch?v=ruBm9WywevM: BM25/ TF-IDF
 - https://www.geeksforgeeks.org/nlp/what-is-bm25-best-matching-25-algorithm/: BM25 algorithm
 - https://www.youtube.com/watch?v=W9dj5AbVur8: Embeddings
+- https://www.youtube.com/watch?v=vlAefreMxCY: Vectors
+- https://www.youtube.com/watch?v=ynMN3AqaTGQ: Matrix operations

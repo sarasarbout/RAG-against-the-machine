@@ -39,6 +39,9 @@ clean:
 	rm -rf src/ingestion/__pycache__
 	rm -rf src/model/__pycache__
 	rm -rf src/pipeline/__pycache__
+	rm -rf src/search/__pycache__
+	rm -rf src/utils/__pycache__
+	rm -rf src/indexing/.index.py.swo src/indexing/index.py.save
 
 answer:
 	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)

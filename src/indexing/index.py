@@ -178,7 +178,7 @@ class IndexerSaver:
         """(parents=True) means before creating target dir
         ,create all the missing parents too"""
 
-        """If the directory already exists, don't raise an error. Just continue."""
+        """ (exist_ok=True)If the directory already exists, don't raise an error. Just continue."""
         processed_dir.mkdir(parents=True, exist_ok=True)
         """model_dump() convert python object into normal python dict"""
         chunks_data = [
