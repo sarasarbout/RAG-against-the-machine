@@ -8,7 +8,8 @@ from typing import List
 import sys
 from src.utils.util import validate_k, validate_chunk_size,check_query
 from tqdm import tqdm
-
+import numpy as np
+from src.embeddings.embedder import Embedder
 
 
 class Indexing:
@@ -68,6 +69,7 @@ class Indexing:
             chunks_tf, chunks = self.calculate_tf(max_chunk_size)
         except ValueError as e:
             print(f"Error: {e}")
+            sys.exit(1)
         chunks_df = self.calculate_df(chunks_tf)
 
         N = len(chunks)
@@ -173,8 +175,11 @@ class IndexerSaver:
         chunks_idf: dict,
         avg_len: float,
         chunks_len: dict,
+        embeddings: np.asarray,
         processed_dir: Path = Path("data/processed")
     ) -> None:
+        if len(embeddings) != len(chunks):
+            raise ValueError("The number of embeddings doesn't match the number of chunks!")
         """(parents=True) means before creating target dir
         ,create all the missing parents too"""
 
@@ -243,6 +248,21 @@ class IndexerSaver:
 
         return chunks, chunks_tf, chunks_df, chunks_idf, avg_len, chunks_len
 
+    def load_embeddings(
+        self,
+        processed_dir: Path = Path("data/processed")
+    ) -> np.ndarray:
+
+        embeddings_path = processed_dir / "embeddings.npy"
+
+        if not embeddings_path.exists():
+            raise FileNotFoundError(
+                f"Embeddings file not found: {embeddings_path}"
+            )
+
+        embeddings = np.load(embeddings_path)
+
+        return embeddings
 
 class Search:
     def top_k(self, user_query: str, k: int):
@@ -304,15 +324,20 @@ def index(max_chunk_size:int = 2000, k:int = 5):
         ) = index_obj.prepare_statistics(max_chunk_size)
     except ValueError as e:
         print(f"Error: {e}")
-        exit(1)
+        sys.exit(1)
+
     validate_k(k, len(chunks))
+
+    embedder = Embedder()
+    embeddings = embedder.embed_chunks(chunks)
     saver.save_index(
         chunks,
         chunks_tf,
         chunks_df,
         chunks_idf,
         avg_len,
-        chunks_len
+        chunks_len,
+        embeddings
     )
 
 
