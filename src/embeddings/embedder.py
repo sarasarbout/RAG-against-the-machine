@@ -3,6 +3,7 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 from src.chunking.chunk import Chunk
 from pathlib import Path
+import json
 
 
 class Embedder:
@@ -11,7 +12,7 @@ class Embedder:
         self,
         model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
     ) -> None:
-        self.model = SentenceTransformer(model_name)
+        self.model = SentenceTransformer(model_name, device="cpu")
 
     def embed_documents(
         self,
@@ -62,6 +63,8 @@ class Embedder:
         chunks_embeddings = self.embed_chunks(all_chunks)
         np.save(output_directory, chunks_embeddings)
 
+
+
 if __name__ == "__main__":
 
     from src.chunking.python_chunker import PythonChunker
@@ -76,3 +79,9 @@ if __name__ == "__main__":
     output_directory = Path("data/processed")
     output_directory = output_directory / "embeddings.npy"
     embedder.save_embeddings(embeddings, output_directory)
+    with open("data/processed/chunks.json", "r") as file:
+        chunks = json.load(file)
+
+    print("Number of chunks:", len(chunks))
+    print("Number of embeddings:", len(embeddings))
+    print("Embedding dimensions:", embeddings.shape[1])

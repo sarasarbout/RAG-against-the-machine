@@ -1,0 +1,27 @@
+import numpy as np
+from pathlib import Path
+
+from src.chunking.chunk import Chunk
+from src.embeddings.embedder import Embedder
+from src.indexing.index import IndexerSaver
+from src.utils.util import validate_k, check_query
+
+
+class SemanticSearch:
+    def __init__(self, processed_dir: Path = Path("data/processed")) -> None:
+        self.processed_dir = processed_dir
+        self.embedder = Embedder()
+        self.saver = IndexerSaver()
+
+    def top_k(self, query: str, k: int=5) -> list[Chunk]:
+        check_query(query)
+        chunks, *_ = self.saver.load_index()
+        embeddings = self.saver.load_embeddings(self.processed_dir)
+
+        if len(chunks) != len(embeddings):
+            raise ValueError("Chunk and embeddings are not aligned.")
+        validate_k(k, len(chunks))
+        query_embedding = self.embedder.embed_query(query)
+        scores = embeddings @ query_embedding
+        top_indices = np.argsort(scores)[::-1][:k]
+        return [chunks[int(i)] for i in top_indices]
