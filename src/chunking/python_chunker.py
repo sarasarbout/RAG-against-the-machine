@@ -137,7 +137,6 @@ class PythonChunker:
                 newline_position = chunk.content.rfind("\n", offset, end)
 
                 if newline_position != -1:
-                    # Include the newline in the current chunk
                     end = newline_position + 1
 
             sized_chunk = chunk.content[offset:end]
@@ -152,7 +151,6 @@ class PythonChunker:
 
             chunks.append(new_chunk)
 
-            # Continue exactly where the previous chunk stopped
             if len(chunk.content) == end:
                 break
             desired_offset = end - self.overlap_size

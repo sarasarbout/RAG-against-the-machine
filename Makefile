@@ -21,8 +21,8 @@ answer_code:
 		--k 5
 
 search_dataset:
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/processed --filename dataset_results_docs.json
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/processed --filename dataset_results_code.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/private/AnsweredQuestions/dataset_docs_private.json --k 5 --save_directory data/processed --filename dataset_results_docs.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/private/AnsweredQuestions/dataset_code_private.json --k 5 --save_directory data/processed --filename dataset_results_code.json
 
 install:
 	uv lock
@@ -49,5 +49,5 @@ answer:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer "$(QUERY)" -k 5
 
 evaluate:
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --student_search_results data/processed/dataset_results_docs.json
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --student_search_results data/processed/dataset_results_code.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/private/AnsweredQuestions/dataset_docs_private.json --student_search_results data/processed/dataset_results_docs.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/private/AnsweredQuestions/dataset_code_private.json --student_search_results data/processed/dataset_results_code.json

@@ -344,7 +344,6 @@ def index(max_chunk_size:int = 2000, k:int = 5):
 
 def top_k(query: str, k:int = 5) -> List[Chunk]:
     searcher = Search()
-    # validate_k(k, len_chunks)
     check_query(query)
     try:
         top_chunks = searcher.top_k(query, k)
