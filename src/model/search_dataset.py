@@ -1,6 +1,5 @@
 
 from src.model.dataset_loader import load_dataset
-from src.indexing.index import Search
 from src.embeddings.hybrid_search import HybridSearch
 from src.model.models import (
     MinimalSource,
@@ -10,6 +9,7 @@ from src.model.models import (
 from pathlib import Path
 import json
 from tqdm import tqdm
+import sys
 
 
 def search_dataset(
@@ -55,13 +55,17 @@ def search_dataset(
     output_directory.mkdir(parents=True, exist_ok=True)
     output_file = output_directory / filename
 
-    with output_file.open("w", encoding="utf-8") as file:
-        json.dump(
-            student_results.model_dump(),
-            file,
-            indent=4,
-            ensure_ascii=False,
-        )
+    try:
+        with output_file.open("w", encoding="utf-8") as file:
+            json.dump(
+                student_results.model_dump(),
+                file,
+                indent=4,
+                ensure_ascii=False,
+            )
+    except FileNotFoundError as e:
+        print(f"Error {e}")
+        sys.exit(1)
 
     print(f"Hybrid Search results saved to {output_file}")
     return student_results

@@ -1,6 +1,6 @@
-PROJECT_DIR := /Users/sarasarbout/Desktop/rag
-PYTHON := $(PROJECT_DIR)/.venv/bin/python
-HF_HOME := $(HOME)/huggingface-cache
+PROJECT_DIR := $(CURDIR)
+PYTHON := uv run python
+HF_HOME := /goinfre/$(USER)/huggingface-cache
 
 index:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src index -k 5
@@ -19,6 +19,7 @@ answer_code:
 		--dataset_paths '["data/datasets/UnansweredQuestions/dataset_code_public.json"]' \
 		--save_directory data/output/search_results_and_answer/UnansweredQuestions \
 		--k 5
+
 search_dataset:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/processed --filename dataset_results_docs.json
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/processed --filename dataset_results_code.json

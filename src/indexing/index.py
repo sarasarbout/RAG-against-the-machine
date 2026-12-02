@@ -10,6 +10,7 @@ from src.utils.util import validate_k, validate_chunk_size,check_query
 from tqdm import tqdm
 import numpy as np
 from src.embeddings.embedder import Embedder
+import sys
 
 
 class Indexing:
