@@ -125,8 +125,8 @@ class Indexing:
                 tf = chunks_tf[chunk.chunk_id].get(token, 0)
                 idf = chunks_idf.get(token, 0)
                 chunk_length = chunks_len[chunk.chunk_id]
-                k1 = 0.5
-                b = 0.5
+                k1 = 0.6
+                b = 0.6
 
                 numerator = tf * (k1 + 1)
                 denominator = tf + k1 * (
