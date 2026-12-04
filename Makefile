@@ -43,6 +43,7 @@ clean:
 	rm -rf src/search/__pycache__
 	rm -rf src/utils/__pycache__
 	rm -rf src/indexing/.index.py.swo src/indexing/index.py.save
+	rm -rf src/embeddings/__pycache__
 
 answer:
 	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)
@@ -51,3 +52,6 @@ answer:
 evaluate:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/private/AnsweredQuestions/dataset_docs_private.json --student_search_results data/processed/dataset_results_docs.json
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src evaluate --dataset_path data/private/AnsweredQuestions/dataset_code_private.json --student_search_results data/processed/dataset_results_code.json
+
+embedding:
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src.embeddings.embedder

@@ -64,7 +64,7 @@ class MarkdownChunker:
                 elif not inside_code_block:
                     if (
                         stripped_line.startswith(
-                            ("# ", "## ", "### ", "#### ", "##### ", "###### "))):
+                            (level1, level2, level3, level4, level5, level6))):
                         if stripped_line.startswith(level1):
                             heading_level = 1
                         elif stripped_line.startswith(level2):

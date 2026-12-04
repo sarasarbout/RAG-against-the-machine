@@ -132,7 +132,7 @@ class PythonChunker:
 
             end = min(offset + self.max_chunk_size,  len(chunk.content))
 
-            # If this isn't the last chunk, try to find a newline
+            """If this isn't the last chunk, try to find a newline"""
             if end < len(chunk.content):
                 newline_position = chunk.content.rfind("\n", offset, end)
 
