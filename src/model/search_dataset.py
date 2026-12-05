@@ -1,6 +1,8 @@
 
+from collections.abc import Callable
 from src.model.dataset_loader import load_dataset
 from src.indexing.index import Search
+from src.chunking.chunk import Chunk
 from src.model.models import (
     MinimalSource,
     MinimalSearchResults,
@@ -23,21 +25,28 @@ def search_dataset(
     if hybrid:
         from src.embeddings.hybrid_search import HybridSearch
 
-        searcher = HybridSearch()
+        hybrid_searcher = HybridSearch()
+
+        def search_hybrid_query(query: str) -> list[Chunk]:
+            return hybrid_searcher.top_k(
+                query, k=k, candidate_k=max(10, k)
+            )
+
+        search_query: Callable[[str], list[Chunk]] = search_hybrid_query
     else:
-        searcher = Search()
+        lexical_searcher = Search()
+
+        def search_lexical_query(query: str) -> list[Chunk]:
+            return lexical_searcher.top_k(query, k=k)
+
+        search_query = search_lexical_query
     questions = load_dataset(dataset_path)
     all_results = []
 
     for question in tqdm(
         questions, desc="Process answered results", unit="question"
     ):
-        if hybrid:
-            results = searcher.top_k(
-                question.question, k=k, candidate_k=max(10, k)
-            )
-        else:
-            results = searcher.top_k(question.question, k=k)
+        results = search_query(question.question)
         retrieved_sources = []
 
         for result in results:
