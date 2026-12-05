@@ -21,10 +21,18 @@ def compare_sources(original_dataset, retrieved_dataset):
     successful_questions = 0
     qts_len = len(original_dataset.rag_questions)
 
-    for question in tqdm(original_dataset.rag_questions, desc="evaluating with recall", unit="evaluate"):
+    for question in tqdm(
+        original_dataset.rag_questions,
+        desc="evaluating with recall",
+        unit="evaluate",
+    ):
         found_match = False
 
-        for result in tqdm(retrieved_dataset.search_results, desc="evaluating with recall", unit="recall"):
+        for result in tqdm(
+            retrieved_dataset.search_results,
+            desc="evaluating with recall",
+            unit="recall",
+        ):
             if question.question_id == result.question_id:
 
                 expected_sources = question.sources
@@ -35,8 +43,10 @@ def compare_sources(original_dataset, retrieved_dataset):
 
                         if expected.file_path == retrieved.file_path:
                             if (
-                                retrieved.first_character_index <= expected.last_character_index
-                                and retrieved.last_character_index >= expected.first_character_index
+                                retrieved.first_character_index
+                                <= expected.last_character_index
+                                and retrieved.last_character_index
+                                >= expected.first_character_index
                             ):
                                 found_match = True
                                 break
@@ -54,9 +64,9 @@ def compare_sources(original_dataset, retrieved_dataset):
     if qts_len == 0:
         return 0.0
 
-    recall = (successful_questions / qts_len) * 100
+    recall_score = (successful_questions / qts_len) * 100
 
-    return recall
+    return recall_score
 
 
 if __name__ == "__main__":
@@ -65,9 +75,9 @@ if __name__ == "__main__":
         "data/datasets/AnsweredQuestions/dataset_docs_public.json"
     )
 
-    recall = compare_sources(original, retrieved)
+    recall_score = compare_sources(original, retrieved)
 
-    print(f"Recall@5: {recall:.2f}%")
+    print(f"Recall@5: {recall_score:.2f}%")
 
 
 def recall(student_search_results: str, dataset_path: str):

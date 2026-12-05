@@ -4,7 +4,7 @@ from typing import List
 
 
 class MinimalSource(BaseModel):
-    file_path : str
+    file_path: str
     first_character_index: int
     last_character_index: int
 
@@ -36,6 +36,7 @@ class MinimalAnswer(MinimalSearchResults):
 class StudentSearchResults(BaseModel):
     search_results: List[MinimalSearchResults]
     k: int
+
 
 class StudentSearchResultsAndAnswer(BaseModel):
     search_results: List[MinimalAnswer]

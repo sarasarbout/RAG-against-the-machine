@@ -9,7 +9,6 @@ index = count()
 path = Path(__file__).resolve().parents[2] / "data" / "raw" / "vllm-0.10.1"
 
 
-
 class Heading(BaseModel):
     Heading: str
     level: int
@@ -26,11 +25,15 @@ class Section(BaseModel):
 
 
 class MarkdownChunker:
-    def __init__(self, max_chunk_size: int = 2000, overlap_size: int = 200):
+    def __init__(
+        self, max_chunk_size: int = 2000, overlap_size: int = 200
+    ):
         if max_chunk_size <= 0:
             raise ValueError("max_chunk_size must be positive!")
         if overlap_size < 0 or overlap_size >= max_chunk_size:
-            raise ValueError("overlap_size must be smaller than max_chunk_size")
+            raise ValueError(
+                "overlap_size must be smaller than max_chunk_size"
+            )
         self.max_chunk_size = max_chunk_size
         self.overlap_size = overlap_size
 
@@ -64,7 +67,9 @@ class MarkdownChunker:
                 elif not inside_code_block:
                     if (
                         stripped_line.startswith(
-                            ("# ", "## ", "### ", "#### ", "##### ", "###### "))):
+                            ("# ", "## ", "### ", "#### ", "##### ", "###### ")
+                        )
+                    ):
                         if stripped_line.startswith(level1):
                             heading_level = 1
                         elif stripped_line.startswith(level2):
@@ -90,7 +95,9 @@ class MarkdownChunker:
 
         return headings
 
-    def extract_sections(self, data: Data, headings: list[Heading]) -> list[Section]:
+    def extract_sections(
+        self, data: Data, headings: list[Heading]
+    ) -> list[Section]:
 
         sections: list[Section] = []
 
@@ -125,7 +132,7 @@ class MarkdownChunker:
         file_path: Path
     ) -> list[Chunk]:
 
-        heading_stack = []
+        heading_stack: list[Section] = []
         chunks: list[Chunk] = []
 
         for section in sections:
@@ -142,15 +149,21 @@ class MarkdownChunker:
             )
 
             if parent_heading_text:
-                enriched_content = parent_heading_text + "\n\n" + section.content
+                enriched_content = (
+                    parent_heading_text + "\n\n" + section.content
+                )
             else:
                 enriched_content = section.content
 
             while offset < len(enriched_content):
-                end = min(offset + self.max_chunk_size, len(enriched_content))
+                end = min(
+                    offset + self.max_chunk_size, len(enriched_content)
+                )
 
                 if end < len(enriched_content):
-                    newline_position = enriched_content.rfind("\n", offset, end)
+                    newline_position = enriched_content.rfind(
+                        "\n", offset, end
+                    )
                     if newline_position > offset:
                         end = newline_position + 1
 

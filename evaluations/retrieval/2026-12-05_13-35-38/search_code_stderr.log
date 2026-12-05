@@ -1,0 +1,58 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/sarasarbout/Desktop/rago/src/__main__.py", line 2, in <module>
+    from src.cli.commandli import main
+  File "/Users/sarasarbout/Desktop/rago/src/cli/commandli.py", line 4, in <module>
+    from src.indexing.index import index, top_k
+  File "/Users/sarasarbout/Desktop/rago/src/indexing/index.py", line 12, in <module>
+    from src.embeddings.embedder import Embedder
+  File "/Users/sarasarbout/Desktop/rago/src/embeddings/embedder.py", line 3, in <module>
+    from sentence_transformers import SentenceTransformer
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/sentence_transformers/__init__.py", line 10, in <module>
+    from sentence_transformers.backend import (
+    ...<3 lines>...
+    )
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/sentence_transformers/backend/__init__.py", line 3, in <module>
+    from .load import load_onnx_model, load_openvino_model
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/sentence_transformers/backend/load.py", line 7, in <module>
+    from transformers.configuration_utils import PretrainedConfig
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/__init__.py", line 29, in <module>
+    from . import dependency_versions_check
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/dependency_versions_check.py", line 16, in <module>
+    from .utils.versions import require_version, require_version_core
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/utils/__init__.py", line 34, in <module>
+    from .chat_template_utils import DocstringParsingException, TypeHintParsingException, get_json_schema
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/utils/chat_template_utils.py", line 39, in <module>
+    import jinja2
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/jinja2/__init__.py", line 9, in <module>
+    from .environment import Environment as Environment
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/jinja2/environment.py", line 17, in <module>
+    from . import nodes
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/jinja2/nodes.py", line 13, in <module>
+    from .utils import _PassArg
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/jinja2/utils.py", line 227, in <module>
+    _email_re = re.compile(r"^\S+@\w[\w.-]*\.\w+$")
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/__init__.py", line 289, in compile
+    return _compile(pattern, flags)
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/__init__.py", line 350, in _compile
+    p = _compiler.compile(pattern, flags)
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/_compiler.py", line 748, in compile
+    p = _parser.parse(p, flags)
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/_parser.py", line 980, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/_parser.py", line 459, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                       not nested and not items))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/_parser.py", line 529, in _parse
+    sourceget()
+    ~~~~~~~~~^^
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/_parser.py", line 262, in get
+    self.__next()
+    ~~~~~~~~~~~^^
+  File "/Users/sarasarbout/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/re/_parser.py", line 239, in __next
+    def __next(self):
+    
+KeyboardInterrupt

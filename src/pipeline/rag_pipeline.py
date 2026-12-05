@@ -3,14 +3,14 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from src.indexing.index import Search
 import json
 from pathlib import Path
-import sys
 from src.model.models import (
     MinimalAnswer,
     MinimalSource,
     StudentSearchResultsAndAnswer,
 )
-from src.utils.util import check_query, validate_k
+from src.utils.util import check_query
 from tqdm import tqdm
+
 
 class RagPipeline:
     def __init__(self):
@@ -97,7 +97,11 @@ class RagPipeline:
         output_directory = Path(save_directory)
         output_directory.mkdir(parents=True, exist_ok=True)
 
-        for dataset_path in tqdm(dataset_paths, desc="Answer the unanswered questions", unit="Dataset"):
+        for dataset_path in tqdm(
+            dataset_paths,
+            desc="Answer the unanswered questions",
+            unit="Dataset",
+        ):
 
             with open(dataset_path, "r", encoding="utf-8") as file:
                 data = json.load(file)
@@ -174,7 +178,8 @@ def answer_dataset(
         k=k
     )
 
-def answer(query, k:int):
+
+def answer(query, k: int):
     check_query(query)
     # validate_k(k)
     rag = RagPipeline()

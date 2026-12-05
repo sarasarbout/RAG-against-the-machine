@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/sarasarbout/Desktop/rago/src/__main__.py", line 2, in <module>
+    from src.cli.commandli import main
+  File "/Users/sarasarbout/Desktop/rago/src/cli/commandli.py", line 4, in <module>
+    from src.indexing.index import index, top_k
+  File "/Users/sarasarbout/Desktop/rago/src/indexing/index.py", line 12, in <module>
+    from src.embeddings.embedder import Embedder
+  File "/Users/sarasarbout/Desktop/rago/src/embeddings/embedder.py", line 3, in <module>
+    from sentence_transformers import SentenceTransformer
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/sentence_transformers/__init__.py", line 10, in <module>
+    from sentence_transformers.backend import (
+    ...<3 lines>...
+    )
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/sentence_transformers/backend/__init__.py", line 3, in <module>
+    from .load import load_onnx_model, load_openvino_model
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/sentence_transformers/backend/load.py", line 7, in <module>
+    from transformers.configuration_utils import PretrainedConfig
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/__init__.py", line 777, in <module>
+    import_structure = define_import_structure(Path(__file__).parent / "models", prefix="models")
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/utils/import_utils.py", line 3528, in define_import_structure
+    import_structure = create_import_structure_from_path(module_path)
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/utils/import_utils.py", line 3245, in create_import_structure_from_path
+    import_structure[entry.name] = create_import_structure_from_path(entry.path)
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/utils/import_utils.py", line 3364, in create_import_structure_from_path
+    for _all_object in fetch__all__(file_content):
+                       ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/sarasarbout/Desktop/rago/.venv/lib/python3.13/site-packages/transformers/utils/import_utils.py", line 3148, in fetch__all__
+    lines = file_content.splitlines()
+KeyboardInterrupt

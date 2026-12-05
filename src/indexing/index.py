@@ -4,23 +4,21 @@ import math
 from src.chunking.chunk import Chunk
 import json
 from pathlib import Path
-from typing import List
 import sys
-from src.utils.util import validate_k, validate_chunk_size,check_query
+from src.utils.util import validate_k, validate_chunk_size, check_query
 from tqdm import tqdm
 import numpy as np
 from src.embeddings.embedder import Embedder
-import sys
 
 
 class Indexing:
 
     def tokenize(self, text: str) -> list[str]:
+        """this function tokenize and handles the camelCase, and PascalCase"""
         text = text.replace("_", " ")
         text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
         text = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", text)
         return re.findall(r"\b\w+\b", text.lower())
-
 
     def calculate_tf(self, max_chunk_size: int = 4444):
         validate_chunk_size(max_chunk_size)
@@ -59,7 +57,9 @@ class Indexing:
 
     def calculate_idf(self, chunks_df, N):
         chunks_idf: dict[str, int] = {}
-        for word, df in tqdm(chunks_df.items(), desc="calculate idf", unit="idf"):
+        for word, df in tqdm(
+            chunks_df.items(), desc="calculate idf", unit="idf"
+        ):
             idf = math.log(1 + ((N - df + 0.5)/(df + 0.5)))
             chunks_idf[word] = idf
         return chunks_idf
@@ -80,7 +80,9 @@ class Indexing:
         chunks_len: dict[int, int] = {}
         total_len = 0
 
-        for chunk in tqdm(chunks, desc="preapre statistics", unit="statistics"):
+        for chunk in tqdm(
+            chunks, desc="preapre statistics", unit="statistics"
+        ):
             content_tokens = self.tokenize(chunk.content)
             path_tokens = self.tokenize(str(chunk.file_path))
             tokens = content_tokens + path_tokens
@@ -126,6 +128,8 @@ class Indexing:
                 tf = chunks_tf[chunk.chunk_id].get(token, 0)
                 idf = chunks_idf.get(token, 0)
                 chunk_length = chunks_len[chunk.chunk_id]
+                """k: controls how much BM25 cares about the repetition"""
+                """b adjusts the score based on the chunk length."""
                 k1 = 0.6
                 b = 0.6
 
@@ -137,7 +141,7 @@ class Indexing:
             bm25_scores[chunk.chunk_id] = score
         return bm25_scores
 
-    """this function return the top k chunks the more relevant the user's query"""
+    """Return the top-k chunks relevant to the user's query."""
     def select_topk(
         self,
         bm25_scores: dict[int, float],
@@ -176,15 +180,17 @@ class IndexerSaver:
         chunks_idf: dict,
         avg_len: float,
         chunks_len: dict,
-        embeddings: np.asarray,
+        embeddings: np.ndarray,
         processed_dir: Path = Path("data/processed")
     ) -> None:
         if len(embeddings) != len(chunks):
-            raise ValueError("The number of embeddings doesn't match the number of chunks!")
+            raise ValueError(
+                "The number of embeddings doesn't match the number of chunks!"
+            )
         """(parents=True) means before creating target dir
         ,create all the missing parents too"""
 
-        """ (exist_ok=True)If the directory already exists, don't raise an error. Just continue."""
+        """If the directory exists, continue without raising an error."""
         processed_dir.mkdir(parents=True, exist_ok=True)
         """model_dump() convert python object into normal python dict"""
         chunks_data = [
@@ -192,8 +198,8 @@ class IndexerSaver:
             for chunk in chunks
         ]
         chunks_path = processed_dir / "chunks.json"
-        """ensure_ascii=True convert the special characters into a sequence of characters,
-        but ensure_ascii=False keep this special as the original value"""
+        """ensure_ascii=False preserves special
+        characters in their original form."""
         with chunks_path.open("w", encoding="utf-8") as file:
             json.dump(
                 chunks_data,
@@ -265,6 +271,7 @@ class IndexerSaver:
 
         return embeddings
 
+
 class Search:
     def top_k(self, user_query: str, k: int):
         check_query(user_query)
@@ -297,7 +304,11 @@ class Search:
             print(f"Error: {e}")
             sys.exit(1)
         bm25_scores = {}
-        for chunk_id, score in tqdm(scores.items(), desc="calculating the top k chunks", unit="top chunks"):
+        for chunk_id, score in tqdm(
+            scores.items(),
+            desc="calculating the top k chunks",
+            unit="top chunks",
+        ):
             if score > 0:
                 bm25_scores[chunk_id] = score
 
@@ -309,7 +320,7 @@ class Search:
         return top_chunks
 
 
-def index(max_chunk_size:int = 2000, k:int = 5):
+def index(max_chunk_size: int = 2000, k: int = 5):
     validate_chunk_size(max_chunk_size)
     """Build the index and save it to data/processed."""
     index_obj = Indexing()
@@ -342,7 +353,7 @@ def index(max_chunk_size:int = 2000, k:int = 5):
     )
 
 
-def top_k(query: str, k:int = 5) -> List[Chunk]:
+def top_k(query: str, k: int = 5) -> list[Chunk]:
     searcher = Search()
     check_query(query)
     try:

@@ -1,5 +1,6 @@
 from src.chunking.chunk import Chunk
 import ast
+from typing import TypedDict
 from src.ingestion.file_loader import Data, FileLoader
 from src.ingestion.file_scanner import FileScanner
 from pathlib import Path
@@ -17,6 +18,13 @@ OVERLAP_SIZE = 200
 file = path / "file.py"
 
 
+class ChunkElement(TypedDict):
+    type: str
+    content: str
+    start_char: int
+    end_char: int
+
+
 class PythonChunker:
     def __init__(
         self, max_chunk_size: int = 2000,
@@ -25,7 +33,9 @@ class PythonChunker:
         if max_chunk_size <= 0:
             raise ValueError("max_chunk_size must be a positive value")
         if overlap_size < 0 or overlap_size >= max_chunk_size:
-            raise ValueError("overlap_size must be >= 0 and smaller than max_chunk_size")
+            raise ValueError(
+                "overlap_size must be >= 0 and smaller than max_chunk_size"
+            )
         self.max_chunk_size = max_chunk_size
         self.overlap_size = overlap_size
 
@@ -46,7 +56,7 @@ class PythonChunker:
                 start_column = token.start[1]
                 end_line = token.end[0]
                 end_column = token.end[1]
-                """source_code is a string that start from 0 that's why we use -1"""
+                """Offsets are zero-based; line numbers are one-based."""
                 start_char = sum(
                     len(line) for line in lines[:start_line - 1]
                 ) + start_column
@@ -64,7 +74,7 @@ class PythonChunker:
                     comment = Chunk(
                             chunk_id=next(indexer),
                             content=token.string,
-                            file_path=document.file_path,
+                            file_path=Path(document.file_path),
                             start_char=start_char,
                             end_char=end_char,
                             chunk_type="comment"
@@ -79,7 +89,7 @@ class PythonChunker:
         source_code = document.content
         tree = ast.parse(source_code)
         lines = source_code.splitlines(keepends=True)
-        elements = []
+        elements: list[ChunkElement] = []
         chunks = []
 
         """Asynchronous (AsyncFunctionDef are the functions that
@@ -113,7 +123,7 @@ class PythonChunker:
             chunk = Chunk(
                 chunk_id=index,
                 content=element["content"],
-                file_path=document.file_path,
+                file_path=Path(document.file_path),
                 start_char=element["start_char"],
                 end_char=element["end_char"],
                 chunk_type=element["type"]
@@ -163,7 +173,9 @@ class PythonChunker:
 
         return chunks
 
-    def combine_all(self, comments: list[Chunk], final_chunks: list[Chunk]) -> list[Chunk]:
+    def combine_all(
+        self, comments: list[Chunk], final_chunks: list[Chunk]
+    ) -> list[Chunk]:
         combined = final_chunks + comments
         all_chunks = sorted(combined, key=lambda chunk: chunk.start_char)
         return all_chunks

@@ -7,7 +7,6 @@ from src.model.search_dataset import search_dataset
 from src.evaluation.evaluator import recall
 
 
-
 def main():
     try:
         fire.Fire({
@@ -21,6 +20,7 @@ def main():
     except ValueError as e:
         print(f"Error: {e}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

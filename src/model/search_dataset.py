@@ -23,8 +23,12 @@ def search_dataset(
     questions = load_dataset(dataset_path)
     all_results = []
 
-    for question in tqdm(questions, desc="Process answered results", unit="question"):
-        results = searcher.top_k(question.question, k=k, candidate_k=max(10, k))
+    for question in tqdm(
+        questions, desc="Process answered results", unit="question"
+    ):
+        results = searcher.top_k(
+            question.question, k=k, candidate_k=max(10, k)
+        )
         retrieved_sources = []
 
         for result in results:

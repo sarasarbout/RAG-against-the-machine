@@ -15,12 +15,10 @@ class Data(BaseModel):
 class FileLoader:
     def read_file(self, file_paths: list[Path]) -> list[Data]:
         documents: list[Data] = []
-        content = []
         for file_path in file_paths:
             try:
-                """encoding is the process of converting text into bytes,
-                that the computer can store and understand,
-                (utf-8): UTF-8 supports virtually all writing systems in the world,
+                """Encoding converts text into bytes the computer can store,
+                (utf-8) supports virtually all writing systems in the world,
                 including Arabic, English, Chinese, and many others."""
                 with open(file_path, "r", encoding="utf-8") as file:
                     content = file.read()
@@ -30,8 +28,8 @@ class FileLoader:
                         file_type=str(file_path.suffix)
                     )
                     documents.append(document)
-            except (UnicodeEncodeError) as f:
-                print(f"Unexcpected unicode error: {f}")
+            except UnicodeEncodeError as error:
+                print(f"Unexcpected unicode error: {error}")
         return documents
 
 

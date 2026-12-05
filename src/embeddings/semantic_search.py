@@ -14,7 +14,7 @@ class SemanticSearch:
         self.embedder = Embedder()
         self.saver = IndexerSaver()
 
-    def top_k(self, query: str, k: int=5) -> list[Chunk]:
+    def top_k(self, query: str, k: int = 5) -> list[Chunk]:
         check_query(query)
         chunks, *_ = self.saver.load_index()
         try:

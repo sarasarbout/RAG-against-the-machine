@@ -6,7 +6,6 @@ supported_extensions = [".py", ".md"]
 
 class FileScanner:
     def scan_files(self, path: Path) -> list[Path]:
-        
         discovered_files: list[Path] = []
         if not path.is_dir():
             raise FileNotFoundError(f"folder not found: {path}")

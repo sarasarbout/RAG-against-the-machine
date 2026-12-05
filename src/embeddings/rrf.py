@@ -1,10 +1,8 @@
 
 from collections import defaultdict
-from src.indexing.index import Indexing, top_k
+from src.indexing.index import top_k
 from src.chunking.chunk import Chunk
-from src.embeddings.embedder import Embedder
 from src.embeddings.semantic_search import SemanticSearch
-from pathlib import Path
 
 
 def reciprocal_rank_fusion(
@@ -24,7 +22,7 @@ def reciprocal_rank_fusion(
     if k <= 0:
         raise ValueError("k must be greater than zero.")
 
-    scores = defaultdict(float)
+    scores: defaultdict[tuple[str, int, int], float] = defaultdict(float)
     chunks_by_key = {}
 
     def chunk_key(chunk: Chunk) -> tuple[str, int, int]:
