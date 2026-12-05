@@ -44,6 +44,7 @@ clean:
 	rm -rf src/search/__pycache__
 	rm -rf src/utils/__pycache__
 	rm -rf src/indexing/.index.py.swo src/indexing/index.py.save
+	rm -rf src/embeddings/__pycache__
 
 answer:
 	@test -n "$(QUERY)" || (echo 'Usage: make answer QUERY="your question"'; exit 1)

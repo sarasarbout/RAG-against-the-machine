@@ -2,7 +2,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 
-"""encoding defines how Python translatesbytes stored in a file
+"""encoding defines how Python translates bytes stored in a file
 into readable text."""
 
 

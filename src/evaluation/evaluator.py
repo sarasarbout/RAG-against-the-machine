@@ -58,8 +58,6 @@ def compare_sources(original_dataset, retrieved_dataset):
 
         if found_match:
             successful_questions += 1
-        else:
-            print(f"FAILED: {question.question}")
 
     if qts_len == 0:
         return 0.0

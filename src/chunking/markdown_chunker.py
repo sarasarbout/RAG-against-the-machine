@@ -67,9 +67,7 @@ class MarkdownChunker:
                 elif not inside_code_block:
                     if (
                         stripped_line.startswith(
-                            ("# ", "## ", "### ", "#### ", "##### ", "###### ")
-                        )
-                    ):
+                            (level1, level2, level3, level4, level5, level6))):
                         if stripped_line.startswith(level1):
                             heading_level = 1
                         elif stripped_line.startswith(level2):
@@ -199,41 +197,3 @@ class MarkdownChunker:
 
 
 Markdown = MarkdownChunker
-
-
-# # ======= Test ========
-# def main():
-
-#     file_paths = scan_files(path)
-#     datas = read_file(file_paths)
-
-#     obj = Markdown()
-
-#     all_chunks: list[Chunk] = []
-
-#     for data in datas:
-
-#         if data.file_type != ".md":
-#             continue
-
-#         headings = obj.extract_headings(data)
-
-#         sections = obj.extract_sections(data, headings)
-
-#         sections = obj.split_sections(sections)
-
-#         chunks = obj.markdown_chunks(
-#             sections,
-#             Path(data.file_path)
-#         )
-
-#         all_chunks.extend(chunks)
-
-#     print("\n========== FINAL RESULTS ==========")
-#     print(f"Total Markdown chunks: {len(all_chunks)}")
-
-#     print(all_chunks)
-
-
-# if __name__ == "__main__":
-#     main()
