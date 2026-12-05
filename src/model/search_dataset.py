@@ -1,6 +1,6 @@
 
 from src.model.dataset_loader import load_dataset
-from src.embeddings.hybrid_search import HybridSearch
+from src.indexing.index import Search
 from src.model.models import (
     MinimalSource,
     MinimalSearchResults,
@@ -16,19 +16,28 @@ def search_dataset(
     dataset_path: str,
     k: int = 5,
     save_directory: str = "data/processed",
-    filename: str = "search_results.json"
+    filename: str | None = None,
+    hybrid: bool = False
 ) -> StudentSearchResults:
 
-    searcher = HybridSearch()
+    if hybrid:
+        from src.embeddings.hybrid_search import HybridSearch
+
+        searcher = HybridSearch()
+    else:
+        searcher = Search()
     questions = load_dataset(dataset_path)
     all_results = []
 
     for question in tqdm(
         questions, desc="Process answered results", unit="question"
     ):
-        results = searcher.top_k(
-            question.question, k=k, candidate_k=max(10, k)
-        )
+        if hybrid:
+            results = searcher.top_k(
+                question.question, k=k, candidate_k=max(10, k)
+            )
+        else:
+            results = searcher.top_k(question.question, k=k)
         retrieved_sources = []
 
         for result in results:
@@ -57,6 +66,8 @@ def search_dataset(
 
     output_directory = Path(save_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
+    if filename is None:
+        filename = f"{Path(dataset_path).stem}_search_results.json"
     output_file = output_directory / filename
 
     try:
@@ -71,5 +82,6 @@ def search_dataset(
         print(f"Error {e}")
         sys.exit(1)
 
-    print(f"Hybrid Search results saved to {output_file}")
+    search_type = "Hybrid" if hybrid else "Lexical"
+    print(f"{search_type} search results saved to {output_file}")
     return student_results

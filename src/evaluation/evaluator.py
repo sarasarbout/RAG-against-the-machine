@@ -2,14 +2,19 @@
 from src.model.models import StudentSearchResults, RagDataset
 import json
 from tqdm import tqdm
+import sys
 
 
 def load_both(results_path, datasets_path):
-    with open(results_path, "r", encoding="utf-8") as file:
-        output = json.load(file)
+    try:
+        with open(results_path, "r", encoding="utf-8") as file:
+            output = json.load(file)
 
-    with open(datasets_path, "r", encoding="utf-8") as file:
-        datasets = json.load(file)
+        with open(datasets_path, "r", encoding="utf-8") as file:
+            datasets = json.load(file)
+    except FileNotFoundError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
 
     original_dataset = RagDataset.model_validate(datasets)
     retrieved_dataset = StudentSearchResults.model_validate(output)

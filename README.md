@@ -21,19 +21,19 @@ The pipeline is made up of these components:
    and loads their text and paths.
 2. **Chunking** segments source code and documentation while retaining file
    paths and character offsets.
-3. **Indexing** builds BM25 term-frequency statistics and normalized
-   sentence-transformer embeddings. It saves chunks and BM25 data as JSON and
-   embeddings as a NumPy file under `data/processed/`.
+3. **Indexing** builds BM25 term-frequency statistics and saves chunks and
+   lexical data as JSON under `data/processed/`. A separate command builds
+   normalized sentence-transformer embeddings when hybrid retrieval is needed.
 4. **Retrieval** ranks passages using BM25, semantic similarity, or both.
-   The dataset-search command combines BM25 and semantic rankings with
-   reciprocal rank fusion (RRF).
+   Hybrid dataset search combines BM25 and semantic rankings with reciprocal
+   rank fusion (RRF).
 5. **Answer generation** builds a context from retrieved passages and asks
    `Qwen/Qwen3-0.6B` to answer using that context. The answer prompt directs
    the model not to guess when the context is insufficient.
 
-The `search` and `answer` commands currently use BM25 retrieval. Dataset
-search uses the hybrid BM25-plus-semantic retriever; these paths are distinct
-in the current implementation.
+The `search`, `answer`, and default `search_dataset` commands use BM25
+retrieval. Dataset search can also use hybrid BM25-plus-semantic retrieval
+when explicitly requested.
 
 ## Chunking strategy
 
@@ -53,6 +53,8 @@ in the current implementation.
 The lexical retriever uses BM25. It tokenizes both chunk content and file
 paths, calculates term frequency and inverse document frequency, then ranks
 chunks by BM25 score. Its current parameters are `k1 = 0.6` and `b = 0.6`.
+The lexical index is loaded once per `Search` instance and reused across
+dataset queries instead of being deserialized for every question.
 
 The semantic retriever encodes each chunk and query with
 `sentence-transformers/all-MiniLM-L6-v2`. Embeddings are normalized, so their
@@ -74,12 +76,12 @@ retrieved source overlaps an expected source interval in the same file. Use
 the evaluation command below to calculate Recall@k for a completed
 search-results file.
 
-No valid recall@k score or end-to-end timing is available in the repository's
-latest captured run: indexing did not complete (the run summary records a
-crash after 109 seconds), and no search-result files were produced. Therefore
-there is no measured score to report here. Indexing and embedding the full
-source corpus is the main startup cost; embeddings and the generation model
-run on CPU in the current implementation.
+The latest retrieval run indexed the corpus in 14 seconds and processed both
+100-question datasets in 45 seconds total. A local check using the documented
+IoU > 0.05 rule measured 80% docs recall and 65% code recall at the top five.
+The supplied Moulinette binary is Linux x86-64 and cannot run on macOS ARM64,
+so those recall figures have not yet been confirmed by the official evaluator.
+Embeddings and the generation model run on CPU in the current implementation.
 
 ## Design decisions
 
@@ -121,8 +123,8 @@ Install the locked project dependencies:
 uv sync --locked
 ```
 
-The first indexing and answering runs may download the embedding and
-generation models from Hugging Face.
+The hybrid-indexing and answering runs may download their models from
+Hugging Face.
 
 ### Build the index
 
@@ -132,8 +134,21 @@ From the repository root, run:
 uv run python -m src index --max_chunk_size 2000 --k 5
 ```
 
-This writes chunk data, BM25 statistics, and embeddings to `data/processed/`.
-Rebuild the index after changing the source corpus or chunking settings.
+This writes chunk data and BM25 statistics to `data/processed/` without
+loading the embedding model. This is the lexical index used by the exam
+retrieval script.
+
+To enable hybrid retrieval, build embeddings separately after indexing:
+
+```bash
+uv run python -m src index_hybrid
+```
+
+The `make index-hybrid` target runs `make index` first if you prefer one
+command to build both stages.
+
+Rebuild the lexical index after changing the source corpus or chunking
+settings, then rerun `index_hybrid` if you need hybrid retrieval.
 
 ## Example usage
 
@@ -149,7 +164,7 @@ Generate a context-grounded answer:
 make answer QUERY="How does vLLM handle scheduling?"
 ```
 
-Run hybrid retrieval over the public documentation-question dataset:
+Run lexical retrieval over the public documentation-question dataset:
 
 ```bash
 uv run python -m src search_dataset \
@@ -158,6 +173,9 @@ uv run python -m src search_dataset \
   --save_directory data/processed \
   --filename search_results_docs.json
 ```
+
+For hybrid retrieval, first run `index_hybrid`, then add `--hybrid True` to
+the dataset-search command.
 
 Evaluate the saved retrieval results against the annotated source spans:
 

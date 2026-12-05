@@ -1,3 +1,4 @@
+from functools import cached_property
 from src.chunking.python_chunker import Python
 import re
 import math
@@ -8,7 +9,6 @@ import sys
 from src.utils.util import validate_k, validate_chunk_size, check_query
 from tqdm import tqdm
 import numpy as np
-from src.embeddings.embedder import Embedder
 
 
 class Indexing:
@@ -180,13 +180,8 @@ class IndexerSaver:
         chunks_idf: dict,
         avg_len: float,
         chunks_len: dict,
-        embeddings: np.ndarray,
         processed_dir: Path = Path("data/processed")
     ) -> None:
-        if len(embeddings) != len(chunks):
-            raise ValueError(
-                "The number of embeddings doesn't match the number of chunks!"
-            )
         """(parents=True) means before creating target dir
         ,create all the missing parents too"""
 
@@ -222,6 +217,7 @@ class IndexerSaver:
                 indent=2,
                 ensure_ascii=False
             )
+        (processed_dir / "embeddings.npy").unlink(missing_ok=True)
         print("Ingestion complete! Indices saved under data/processed")
 
     def load_index(self):
@@ -271,23 +267,37 @@ class IndexerSaver:
 
         return embeddings
 
+    def save_embeddings(
+        self,
+        embeddings: np.ndarray,
+        chunks: list[Chunk],
+        processed_dir: Path = Path("data/processed")
+    ) -> None:
+        if len(embeddings) != len(chunks):
+            raise ValueError(
+                "The number of embeddings doesn't match the number of chunks!"
+            )
+        np.save(processed_dir / "embeddings.npy", embeddings)
+
 
 class Search:
+    @cached_property
+    def _index_data(self):
+        return IndexerSaver().load_index()
+
     def top_k(self, user_query: str, k: int):
         check_query(user_query)
         if not user_query.strip() or k <= 0:
             return []
 
-        indexer = IndexerSaver()
-
         (
             chunks,
             chunks_tf,
-            chunks_df,
+            _,
             chunks_idf,
             avg_len,
             chunks_len
-        ) = indexer.load_index()
+        ) = self._index_data
         validate_k(k, len(chunks))
 
         index = Indexing()
@@ -321,8 +331,8 @@ class Search:
 
 
 def index(max_chunk_size: int = 2000, k: int = 5):
+    """Build and save the lexical index under data/processed."""
     validate_chunk_size(max_chunk_size)
-    """Build the index and save it to data/processed."""
     index_obj = Indexing()
     saver = IndexerSaver()
     try:
@@ -340,17 +350,34 @@ def index(max_chunk_size: int = 2000, k: int = 5):
 
     validate_k(k, len(chunks))
 
-    embedder = Embedder()
-    embeddings = embedder.embed_chunks(chunks)
     saver.save_index(
         chunks,
         chunks_tf,
         chunks_df,
         chunks_idf,
         avg_len,
-        chunks_len,
-        embeddings
+        chunks_len
     )
+
+
+def index_hybrid():
+    """Build semantic embeddings for the existing lexical index."""
+    processed_dir = Path("data/processed")
+    if (
+        not (processed_dir / "chunks.json").is_file()
+        or not (processed_dir / "statistics.json").is_file()
+    ):
+        raise ValueError(
+            "The lexical index is missing. Run `make index` first."
+        )
+
+    from src.embeddings.embedder import Embedder
+
+    saver = IndexerSaver()
+    chunks, *_ = saver.load_index()
+    embeddings = Embedder().embed_chunks(chunks)
+    saver.save_embeddings(embeddings, chunks)
+    print("Semantic embeddings saved under data/processed")
 
 
 def top_k(query: str, k: int = 5) -> list[Chunk]:
