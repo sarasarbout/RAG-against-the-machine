@@ -114,5 +114,5 @@ def search_dataset(
         print(f"Error {e}")
         sys.exit(1)
 
-    # print(f"{search_mode.title()} search results saved to {output_file}")
+    print(f"{search_mode.title()} search results saved to {output_file}")
     return student_results
