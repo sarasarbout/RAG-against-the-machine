@@ -7,6 +7,7 @@ def validate_k(k: int, chunks_len: int) -> None:
             "K must be a positive integer <= chunks_len"
         )
 
+
 def validate_chunk_size(max_chunks_size: int) -> None:
     if max_chunks_size <= 0 or max_chunks_size > 2000:
         raise ValueError("'max_chunk_size' must be <= 2000 and > 0")

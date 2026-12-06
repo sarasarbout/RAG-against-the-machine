@@ -1,8 +1,5 @@
-
 from collections import defaultdict
-from src.indexing.index import top_k
 from src.chunking.chunk import Chunk
-from src.embeddings.semantic_search import SemanticSearch
 
 
 def reciprocal_rank_fusion(

@@ -45,7 +45,7 @@ class Embedder:
             normalize_embeddings=True
         )
 
-       # float32 uses less memory than float64
+        # float32 uses less memory than float64
         # and is commonly used for machine learning calculations.
         return np.asarray(embedding[0], dtype=np.float32)
 

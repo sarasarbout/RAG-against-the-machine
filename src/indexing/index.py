@@ -175,6 +175,8 @@ class Indexing:
 
 
 """This function saves the chunks and the statistics"""
+
+
 class IndexerSaver:
     def save_index(
         self,
@@ -387,6 +389,8 @@ def index_hybrid():
 
 
 """this function is for the CLI it returns the top k chunks for a query"""
+
+
 def top_k(query: str, k: int = 5) -> list[Chunk]:
     searcher = Search()
     check_query(query)
