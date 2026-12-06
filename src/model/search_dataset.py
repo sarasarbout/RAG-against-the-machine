@@ -26,13 +26,6 @@ def search_dataset(
     if hybrid and semantic:
         raise ValueError("Choose either semantic or hybrid search, not both.")
 
-    if hybrid:
-        search_mode = "hybrid"
-    elif semantic:
-        search_mode = "semantic"
-    else:
-        search_mode = "lexical"
-
     search_query: Callable[[str], list[Chunk]]
     if hybrid:
         from src.embeddings.hybrid_search import HybridSearch
@@ -97,9 +90,7 @@ def search_dataset(
     output_directory = Path(save_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
     if filename is None:
-        filename = (
-            f"{Path(dataset_path).stem}_{search_mode}_search_results.json"
-        )
+        filename = Path(dataset_path).name
     output_file = output_directory / filename
 
     try:
@@ -114,5 +105,5 @@ def search_dataset(
         print(f"Error {e}")
         sys.exit(1)
 
-    print(f"{search_mode.title()} search results saved to {output_file}")
+    print(f"Saved student_search_results to {output_file}")
     return student_results

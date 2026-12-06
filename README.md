@@ -144,8 +144,8 @@ To enable hybrid retrieval, build embeddings separately after indexing:
 uv run python -m src index_hybrid
 ```
 
-The `make index-hybrid` target runs `make index` first if you prefer one
-command to build both stages.
+The `make index-hybrid` (or `make index-semantic`) target runs `make index`
+first if you prefer one command to build both stages.
 
 Rebuild the lexical index after changing the source corpus or chunking
 settings, then rerun `index_hybrid` if you need hybrid retrieval.
@@ -164,37 +164,47 @@ Generate a context-grounded answer:
 make answer QUERY="How does vLLM handle scheduling?"
 ```
 
-Run lexical retrieval over the public documentation-question dataset:
+Run retrieval over an unanswered dataset. Scope the output directory by
+dataset group so matching filenames from different datasets cannot overwrite
+each other:
 
 ```bash
 uv run python -m src search_dataset \
-  --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json \
-  --k 5 \
-  --save_directory data/processed \
-  --filename search_results_docs.json
+  --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json \
+  --k 10 \
+  --save_directory data/output/search_results/UnansweredQuestions
 ```
 
-For hybrid retrieval, first run `index_hybrid`, then add `--hybrid True` to
-the dataset-search command.
-
-For semantic-only retrieval, first build embeddings with `make index-hybrid`,
-then use `--semantic True` instead:
+Score the retrieved source ranges with Moulinette, passing student results
+first and the matching answered dataset second:
 
 ```bash
-uv run python -m src search_dataset \
-  --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json \
-  --k 5 \
-  --semantic True \
-  --save_directory data/processed
+./moulinette evaluate_student_search_results \
+  data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
+  data/datasets/AnsweredQuestions/dataset_docs_public.json \
+  --k 10 --max_context_length 2000
 ```
 
-Evaluate the saved retrieval results against the annotated source spans:
+Generate answers from the saved search results:
 
 ```bash
-uv run python -m src evaluate \
-  --student_search_results data/processed/search_results_docs.json \
-  --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json
+uv run python -m src answer_dataset \
+  --student_search_results_path data/output/search_results/UnansweredQuestions/dataset_docs_public.json \
+  --save_directory data/output/search_results_and_answer/UnansweredQuestions
 ```
+
+`make search_dataset` searches both public unanswered datasets and saves them
+under `data/output/search_results/UnansweredQuestions/`. Run `make answer_docs`
+or `make answer_code` to generate answers from those results. By default,
+`make answer_docs` writes
+`data/output/search_results_and_answer/UnansweredQuestions/dataset_docs_public.json`,
+and `make answer_code` writes
+`data/output/search_results_and_answer/UnansweredQuestions/dataset_code_public.json`.
+`make run` indexes, searches both datasets, and generates both answer files.
+Override the default data locations by passing Make variables, for example:
+`make search_dataset UNANSWERED_DATASET_DIR=/path/to/datasets SEARCH_RESULTS_DIR=/path/to/results`.
+The Makefile also accepts `ANSWERED_DATASET_DIR`, `ANSWER_OUTPUT_DIR`, and
+`DATASET_K` for evaluation, answer generation, and dataset-search result count.
 
 ## Resources
 

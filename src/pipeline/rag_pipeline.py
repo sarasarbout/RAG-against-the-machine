@@ -1,11 +1,12 @@
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
-from src.indexing.index import Search
+from src.chunking.chunk import Chunk
+from src.indexing.index import IndexerSaver, Search
 import json
 from pathlib import Path
 from src.model.models import (
     MinimalAnswer,
-    MinimalSource,
+    StudentSearchResults,
     StudentSearchResultsAndAnswer,
 )
 from src.utils.util import check_query
@@ -90,92 +91,104 @@ class RagPipeline:
 
     def answer_dataset(
         self,
-        dataset_paths: list[str],
+        student_search_results_path: str,
         save_directory: str,
-        k: int = 5
-    ):
+    ) -> StudentSearchResultsAndAnswer:
+        results_path = Path(student_search_results_path)
+        if not results_path.is_file():
+            raise ValueError(
+                f"Student search results file not found: {results_path}"
+            )
+
+        with results_path.open("r", encoding="utf-8") as file:
+            student_results = StudentSearchResults.model_validate(
+                json.load(file)
+            )
+
+        chunks, *_ = IndexerSaver().load_index()
+        chunks_by_source: dict[tuple[Path, int, int], Chunk] = {
+            (
+                chunk.file_path.resolve(),
+                chunk.start_char,
+                chunk.end_char,
+            ): chunk
+            for chunk in chunks
+        }
+
         output_directory = Path(save_directory)
         output_directory.mkdir(parents=True, exist_ok=True)
 
-        for dataset_path in tqdm(
-            dataset_paths,
-            desc="Answer the unanswered questions",
-            unit="Dataset",
+        questions = student_results.search_results
+        print(f"Loaded {len(questions)} questions")
+        answered_questions = []
+
+        for question in tqdm(
+            questions,
+            desc="Generate answers",
+            unit="question",
         ):
-
-            with open(dataset_path, "r", encoding="utf-8") as file:
-                data = json.load(file)
-
-            questions = data["rag_questions"]
-
-            answered_questions = []
-
-            for question in questions:
-
-                question_id = question["question_id"]
-                query = question["question"]
-
-                retrieved_chunks = self.retrieve(query, k)
-
-                context = self.build_context(retrieved_chunks)
-
-                answer = self.generate_answer(query, context)
-
-                retrieved_sources = []
-
-                for chunk in retrieved_chunks:
-                    source = MinimalSource(
-                        file_path=str(
-                            Path(chunk.file_path).resolve().relative_to(
-                                Path.cwd().resolve()
-                            )
-                        ),
-                        first_character_index=chunk.start_char,
-                        last_character_index=chunk.end_char,
+            retrieved_chunks = []
+            for source in question.retrieved_sources:
+                source_key = (
+                    Path(source.file_path).resolve(),
+                    source.first_character_index,
+                    source.last_character_index,
+                )
+                chunk = chunks_by_source.get(source_key)
+                if chunk is None:
+                    raise ValueError(
+                        "Retrieved source is not present in the current "
+                        f"index: {source.file_path} "
+                        f"({source.first_character_index}-"
+                        f"{source.last_character_index}). Re-run search "
+                        "after indexing the corpus."
                     )
+                retrieved_chunks.append(chunk)
 
-                    retrieved_sources.append(source)
-
-                answered_question = MinimalAnswer(
-                    question_id=question_id,
-                    question=query,
-                    retrieved_sources=retrieved_sources,
+            context = self.build_context(retrieved_chunks)
+            answer = self.generate_answer(question.question, context)
+            answered_questions.append(
+                MinimalAnswer(
+                    question_id=question.question_id,
+                    question=question.question,
+                    retrieved_sources=question.retrieved_sources,
                     answer=answer,
                 )
-
-                answered_questions.append(answered_question)
-
-            final_results = StudentSearchResultsAndAnswer(
-                search_results=answered_questions,
-                k=k,
             )
 
-            filename = Path(dataset_path).name
+        print(
+            f"Processed {len(answered_questions)} of "
+            f"{len(questions)} questions"
+        )
+        final_results = StudentSearchResultsAndAnswer(
+            search_results=answered_questions,
+            k=student_results.k,
+        )
+        output_file = output_directory / results_path.name
+        with output_file.open("w", encoding="utf-8") as file:
+            json.dump(
+                final_results.model_dump(),
+                file,
+                indent=4,
+                ensure_ascii=False,
+            )
 
-            output_file = output_directory / filename
-
-            with output_file.open("w", encoding="utf-8") as file:
-                json.dump(
-                    final_results.model_dump(),
-                    file,
-                    indent=4,
-                    ensure_ascii=False,
-                )
-
-            print(f"Answers saved to {output_file}")
+        print(
+            "Saved student_search_results_and_answer to "
+            f"{output_file}"
+        )
+        return final_results
 
 
 def answer_dataset(
-    dataset_paths: list[str],
+    student_search_results_path: str,
     save_directory: str,
-    k: int = 5
-):
+) -> StudentSearchResultsAndAnswer:
     rag = RagPipeline()
 
     return rag.answer_dataset(
-        dataset_paths=dataset_paths,
+        student_search_results_path=student_search_results_path,
         save_directory=save_directory,
-        k=k
     )
 
 

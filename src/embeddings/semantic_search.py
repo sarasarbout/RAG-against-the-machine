@@ -34,8 +34,9 @@ class SemanticSearch:
         validate_k(k, len(chunks))
         query_embedding = self.embedder.embed_query(query)
 
-        """calculate the cosine similarity between the query and the chunks"""
+        """Calculate cosine similarity between the query and
+        chunk embeddings."""
         scores = embeddings @ query_embedding
-        """argsort returns the index of each score in ascending order, [::-1] descending order"""
+        """argsort sorts scores ascending; reverse the order for descending."""
         top_indices = np.argsort(scores)[::-1][:k]
         return [chunks[int(i)] for i in top_indices]
