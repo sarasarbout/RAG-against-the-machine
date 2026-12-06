@@ -368,7 +368,7 @@ def index(max_chunk_size: int = 2000, k: int = 5):
     )
 
 
-def index_hybrid():
+def index_semantic():
     """Build semantic embeddings for the existing lexical index."""
     processed_dir = Path("data/processed")
     if (

@@ -208,6 +208,6 @@ uv run python -m src evaluate \
 ### AI usage
 
 For this maintenance pass, AI assistance was used to inspect the project,
-identify and correct flake8/mypy issues, and draft this README. It was not used
+identify and correct flake8/mypy issues, and help me to create this README. It was not used
 to generate the source corpus, train the models, create retrieval answers, or
 produce evaluation scores.

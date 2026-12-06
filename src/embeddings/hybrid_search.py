@@ -53,13 +53,13 @@ class HybridSearch:
         )
 
 
-if __name__ == "__main__":
-    hybrid = HybridSearch()
+# if __name__ == "__main__":
+#     hybrid = HybridSearch()
 
-    query = "What is CUDA?"
-    results = hybrid.top_k(query, k=5, candidate_k=10)
+#     query = "What is CUDA?"
+#     results = hybrid.top_k(query, k=5, candidate_k=10)
 
-    for rank, chunk in enumerate(results, start=1):
-        print(f"\nRank: {rank}")
-        print(f"File: {chunk.file_path}")
-        print(f"Content: {chunk.content}")
+#     for rank, chunk in enumerate(results, start=1):
+#         print(f"\nRank: {rank}")
+#         print(f"File: {chunk.file_path}")
+#         print(f"Content: {chunk.content}")

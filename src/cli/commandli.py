@@ -1,7 +1,7 @@
 
 import fire
 import sys
-from src.indexing.index import index, index_hybrid, top_k
+from src.indexing.index import index, index_semantic, top_k
 from src.pipeline.rag_pipeline import answer_dataset, answer
 from src.model.search_dataset import search_dataset
 from src.evaluation.evaluator import recall
@@ -11,7 +11,7 @@ def main():
     try:
         fire.Fire({
             "index": index,
-            "index_hybrid": index_hybrid,
+            "index_hybrid": index_semantic,
             "search_dataset": search_dataset,
             "answer_dataset": answer_dataset,
             "answer": answer,
