@@ -177,6 +177,17 @@ uv run python -m src search_dataset \
 For hybrid retrieval, first run `index_hybrid`, then add `--hybrid True` to
 the dataset-search command.
 
+For semantic-only retrieval, first build embeddings with `make index-hybrid`,
+then use `--semantic True` instead:
+
+```bash
+uv run python -m src search_dataset \
+  --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json \
+  --k 5 \
+  --semantic True \
+  --save_directory data/processed
+```
+
 Evaluate the saved retrieval results against the annotated source spans:
 
 ```bash

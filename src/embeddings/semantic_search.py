@@ -1,5 +1,6 @@
 import numpy as np
 from pathlib import Path
+from functools import cached_property
 
 from src.chunking.chunk import Chunk
 from src.embeddings.embedder import Embedder
@@ -14,8 +15,8 @@ class SemanticSearch:
         self.embedder = Embedder()
         self.saver = IndexerSaver()
 
-    def top_k(self, query: str, k: int = 5) -> list[Chunk]:
-        check_query(query)
+    @cached_property
+    def _search_data(self) -> tuple[list[Chunk], np.ndarray]:
         chunks, *_ = self.saver.load_index()
         try:
             embeddings = self.saver.load_embeddings(self.processed_dir)
@@ -25,6 +26,11 @@ class SemanticSearch:
 
         if len(chunks) != len(embeddings):
             raise ValueError("Chunk and embeddings are not aligned.")
+        return chunks, embeddings
+
+    def top_k(self, query: str, k: int = 5) -> list[Chunk]:
+        check_query(query)
+        chunks, embeddings = self._search_data
         validate_k(k, len(chunks))
         query_embedding = self.embedder.embed_query(query)
 

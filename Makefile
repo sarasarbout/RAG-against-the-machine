@@ -1,12 +1,7 @@
 
 PROJECT_DIR := $(CURDIR)
-
-UV_PROJECT_ENVIRONMENT := /goinfre/rag-venv
-export UV_PROJECT_ENVIRONMENT
-
 PYTHON := uv run python
 HF_HOME := $(HOME)/huggingface-cache
-
 
 index:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src index -k 5
@@ -66,8 +61,8 @@ embedding:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src.embeddings.embedder
 
 lint:
-	uv run flake8 src/ && uv run mypy src/ --warn-return-any \
+	uv run flake8 src/ && mypy src/ --warn-return-any \
 		--warn-unused-ignores \
-		--ignore-missing-imports \
+		--ignore-missing-imports \ 
 		--disallow-untyped-defs \
-		--check-untyped-defs
+		--disallow-untyped-calls \

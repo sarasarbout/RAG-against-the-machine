@@ -19,9 +19,21 @@ def search_dataset(
     k: int = 5,
     save_directory: str = "data/processed",
     filename: str | None = None,
-    hybrid: bool = False
+    hybrid: bool = False,
+    semantic: bool = False
 ) -> StudentSearchResults:
 
+    if hybrid and semantic:
+        raise ValueError("Choose either semantic or hybrid search, not both.")
+
+    if hybrid:
+        search_mode = "hybrid"
+    elif semantic:
+        search_mode = "semantic"
+    else:
+        search_mode = "lexical"
+
+    search_query: Callable[[str], list[Chunk]]
     if hybrid:
         from src.embeddings.hybrid_search import HybridSearch
 
@@ -32,7 +44,16 @@ def search_dataset(
                 query, k=k, candidate_k=max(10, k)
             )
 
-        search_query: Callable[[str], list[Chunk]] = search_hybrid_query
+        search_query = search_hybrid_query
+    elif semantic:
+        from src.embeddings.semantic_search import SemanticSearch
+
+        semantic_searcher = SemanticSearch()
+
+        def search_semantic_query(query: str) -> list[Chunk]:
+            return semantic_searcher.top_k(query, k=k)
+
+        search_query = search_semantic_query
     else:
         lexical_searcher = Search()
 
@@ -76,7 +97,9 @@ def search_dataset(
     output_directory = Path(save_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
     if filename is None:
-        filename = f"{Path(dataset_path).stem}_search_results.json"
+        filename = (
+            f"{Path(dataset_path).stem}_{search_mode}_search_results.json"
+        )
     output_file = output_directory / filename
 
     try:
@@ -91,6 +114,5 @@ def search_dataset(
         print(f"Error {e}")
         sys.exit(1)
 
-    search_type = "Hybrid" if hybrid else "Lexical"
-    print(f"{search_type} search results saved to {output_file}")
+    print(f"{search_mode.title()} search results saved to {output_file}")
     return student_results

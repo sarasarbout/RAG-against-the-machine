@@ -26,5 +26,6 @@ url = "https://download.pytorch.org/whl/cpu"
 
 [tool.mypy]
 python_version = "3.13"
+python_executable = ".venv/bin/python"
 follow_imports = "skip"
 disable_error_code = ["import-untyped"]
