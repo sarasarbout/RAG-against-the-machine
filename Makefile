@@ -10,7 +10,7 @@ index-hybrid: index
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src index_hybrid
 
 search:
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src search "$(QUERY)"
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search "$(QUERY)" --k $(K)
 
 answer_docs:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src answer_dataset \

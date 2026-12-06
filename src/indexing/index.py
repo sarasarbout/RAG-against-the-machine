@@ -81,7 +81,7 @@ class Indexing:
         total_len = 0
 
         for chunk in tqdm(
-            chunks, desc="preapre statistics", unit="statistics"
+            chunks, desc="tokenize the chunks", unit="statistics"
         ):
             content_tokens = self.tokenize(chunk.content)
             path_tokens = self.tokenize(str(chunk.file_path))
@@ -129,7 +129,7 @@ class Indexing:
                 idf = chunks_idf.get(token, 0)
                 chunk_length = chunks_len[chunk.chunk_id]
                 """k: controls how much BM25 cares about the repetition"""
-                """b adjusts the score based on the chunk length."""
+                """b: adjusts the score based on the chunk length."""
                 k1 = 0.6
                 b = 0.6
 
@@ -224,11 +224,15 @@ class IndexerSaver:
         chunks_path = Path("data/processed/chunks.json")
         statistics_path = Path("data/processed/statistics.json")
 
-        with chunks_path.open("r", encoding="utf-8") as file:
-            chunks_data = json.load(file)
+        try:
+            with chunks_path.open("r", encoding="utf-8") as file:
+                chunks_data = json.load(file)
 
-        with statistics_path.open("r", encoding="utf-8") as file:
-            statistics = json.load(file)
+            with statistics_path.open("r", encoding="utf-8") as file:
+                statistics = json.load(file)
+        except FileNotFoundError as e:
+            print(f"Error: {e} ,you must run 'make index'")
+            sys.exit(1)
 
         chunks = [
             Chunk(**chunk_data)
@@ -383,6 +387,7 @@ def index_hybrid():
 def top_k(query: str, k: int = 5) -> list[Chunk]:
     searcher = Search()
     check_query(query)
+    validate_k(k)
     try:
         top_chunks = searcher.top_k(query, k)
     except ValueError as e:
