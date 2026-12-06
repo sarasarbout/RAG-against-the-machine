@@ -27,6 +27,8 @@ class SemanticSearch:
             raise ValueError("Chunk and embeddings are not aligned.")
         validate_k(k, len(chunks))
         query_embedding = self.embedder.embed_query(query)
+
+        """calculate the cosine similarity between the query and the chunks"""
         scores = embeddings @ query_embedding
         top_indices = np.argsort(scores)[::-1][:k]
         return [chunks[int(i)] for i in top_indices]

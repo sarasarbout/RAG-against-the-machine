@@ -11,8 +11,9 @@ def reciprocal_rank_fusion(
     rrf_constant: int = 60,
     k: int = 5,
 ) -> list[Chunk]:
-    """Combine BM25 and Semantic Search rankings using RRF.
+    """rrf_constant controls how much rank positions affect the score"""
 
+    """Combine BM25 and Semantic Search rankings using RRF.
     Returns unique chunks ranked by their combined RRF scores.
     """
 
@@ -52,18 +53,3 @@ def reciprocal_rank_fusion(
         chunks_by_key[key]
         for key in ranked_keys[:k]
     ]
-
-
-if __name__ == "__main__":
-    query = "What is vLLM?"
-    semanticer = SemanticSearch()
-    bm25_results = top_k(query, k=5)
-    semantic_results = semanticer.top_k(query, k=5)
-    results = reciprocal_rank_fusion(
-        bm25_results,
-        semantic_results,
-        k=3,
-    )
-
-    for rank, chunk in enumerate(results, start=1):
-        print(rank, chunk.content)

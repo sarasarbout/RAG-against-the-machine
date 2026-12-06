@@ -25,8 +25,8 @@ answer_code:
 		--k 5
 
 search_dataset:
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/processed --filename dataset_results_docs.json
-	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/processed --filename dataset_results_code.json
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_docs_public.json --k 5 --save_directory data/processed --filename dataset_results_docs.json --hybrid True
+	HF_HOME=$(HF_HOME) $(PYTHON) -m src search_dataset --dataset_path data/datasets/AnsweredQuestions/dataset_code_public.json --k 5 --save_directory data/processed --filename dataset_results_code.json --hybrid True
 
 install:
 	uv lock

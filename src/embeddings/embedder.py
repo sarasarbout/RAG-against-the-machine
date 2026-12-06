@@ -11,6 +11,7 @@ class Embedder:
         self,
         model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
     ) -> None:
+        """use CPU in case of no GPU was found"""
         self.model = SentenceTransformer(model_name, device="cpu")
 
     def embed_documents(
@@ -39,11 +40,13 @@ class Embedder:
 
         embedding = self.model.encode(
             [query],
-            show_progress_bar=False,
+            show_progress_bar=True,
             convert_to_numpy=True,
             normalize_embeddings=True
         )
 
+       # float32 uses less memory than float64
+        # and is commonly used for machine learning calculations.
         return np.asarray(embedding[0], dtype=np.float32)
 
     def embed_chunks(self, chunks: list[Chunk]) -> np.ndarray:
@@ -58,7 +61,6 @@ class Embedder:
     def save_embeddings(
         self, embeddings: np.ndarray, output_directory: Path
     ) -> None:
-        # output_directory.mkdir(parents=True, exist_ok=True)
         python_chunker = PythonChunker()
         all_chunks = python_chunker.main()
         chunks_embeddings = self.embed_chunks(all_chunks)

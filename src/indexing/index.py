@@ -104,6 +104,9 @@ class Indexing:
         avg_len: float,
         chunks_len: dict
     ) -> dict[int, float]:
+        """This function calculate the bm25 score for each chunk,
+        and it returns a dict with chunk_id and bm25 score"""
+
         check_query(user_query)
 
         STOP_WORDS = {
@@ -120,7 +123,7 @@ class Indexing:
         bm25_scores: dict[int, float] = {}
         if avg_len == 0:
             return {}
-        for chunk in tqdm(chunks, desc="Calculate bm25", unit="bm25"):
+        for chunk in tqdm(chunks, desc="Calculate BM25", unit="BM25"):
             score = 0.0
             for token in tokens:
                 """We handle if a word doesn't appear in the chunks,
@@ -171,6 +174,7 @@ class Indexing:
         return top_chunks
 
 
+"""This function saves the chunks and the statistics"""
 class IndexerSaver:
     def save_index(
         self,
@@ -285,15 +289,13 @@ class IndexerSaver:
 
 
 class Search:
+    """cached property: Load once, reuse many times(uses cached value)"""
     @cached_property
     def _index_data(self):
         return IndexerSaver().load_index()
 
     def top_k(self, user_query: str, k: int):
         check_query(user_query)
-        if not user_query.strip() or k <= 0:
-            return []
-
         (
             chunks,
             chunks_tf,
@@ -384,10 +386,10 @@ def index_hybrid():
     print("Semantic embeddings saved under data/processed")
 
 
+"""this function is for the CLI it returns the top k chunks for a query"""
 def top_k(query: str, k: int = 5) -> list[Chunk]:
     searcher = Search()
     check_query(query)
-    validate_k(k)
     try:
         top_chunks = searcher.top_k(query, k)
     except ValueError as e:
