@@ -181,7 +181,7 @@ class PythonChunker:
         return all_chunks
 
 # =========== Test ===========
-    def main(self, max_chunk_size: int = 2000):
+    def main(self, max_chunk_size: int = 2000) -> list[Chunk]:
         file_paths = FileScanner().scan_files(path)
         datas = FileLoader().read_file(file_paths)
 

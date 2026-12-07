@@ -5,7 +5,10 @@ from tqdm import tqdm
 import sys
 
 
-def load_both(results_path, datasets_path):
+def load_both(
+    results_path: str,
+    datasets_path: str,
+) -> tuple[RagDataset, StudentSearchResults]:
     try:
         with open(results_path, "r", encoding="utf-8") as file:
             output = json.load(file)
@@ -22,7 +25,10 @@ def load_both(results_path, datasets_path):
     return original_dataset, retrieved_dataset
 
 
-def compare_sources(original_dataset, retrieved_dataset):
+def compare_sources(
+    original_dataset: RagDataset,
+    retrieved_dataset: StudentSearchResults,
+) -> float:
     successful_questions = 0
     qts_len = len(original_dataset.rag_questions)
 
@@ -83,7 +89,7 @@ if __name__ == "__main__":
     print(f"Recall@5: {recall_score:.2f}%")
 
 
-def recall(student_search_results: str, dataset_path: str):
+def recall(student_search_results: str, dataset_path: str) -> float:
     original, retrieved = load_both(
         student_search_results,
         dataset_path

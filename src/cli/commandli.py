@@ -35,7 +35,7 @@ def answer_dataset_cli(
     )
 
 
-def main():
+def main() -> None:
     try:
         fire.Fire({
             "index": index,

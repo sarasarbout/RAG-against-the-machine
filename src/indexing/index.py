@@ -9,6 +9,7 @@ import sys
 from src.utils.util import validate_k, validate_chunk_size, check_query
 from tqdm import tqdm
 import numpy as np
+from typing import cast
 
 
 class Indexing:
@@ -20,7 +21,10 @@ class Indexing:
         text = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", text)
         return re.findall(r"\b\w+\b", text.lower())
 
-    def calculate_tf(self, max_chunk_size: int = 4444):
+    def calculate_tf(
+        self,
+        max_chunk_size: int = 4444,
+    ) -> tuple[dict[int, dict[str, int]], list[Chunk]]:
         validate_chunk_size(max_chunk_size)
         chunks_tf: dict[int, dict[str, int]] = {}
         obj = Python()
@@ -43,7 +47,10 @@ class Indexing:
 
         return chunks_tf, chunks
 
-    def calculate_df(self, chunks_tf):
+    def calculate_df(
+        self,
+        chunks_tf: dict[int, dict[str, int]],
+    ) -> dict[str, int]:
         chunks_df: dict[str, int] = {}
 
         for words in tqdm(chunks_tf.values(), desc="calculate df", unit="df"):
@@ -55,8 +62,12 @@ class Indexing:
 
         return chunks_df
 
-    def calculate_idf(self, chunks_df, N):
-        chunks_idf: dict[str, int] = {}
+    def calculate_idf(
+        self,
+        chunks_df: dict[str, int],
+        N: int,
+    ) -> dict[str, float]:
+        chunks_idf: dict[str, float] = {}
         for word, df in tqdm(
             chunks_df.items(), desc="calculate idf", unit="idf"
         ):
@@ -64,7 +75,17 @@ class Indexing:
             chunks_idf[word] = idf
         return chunks_idf
 
-    def prepare_statistics(self, max_chunk_size: int = 2000):
+    def prepare_statistics(
+        self,
+        max_chunk_size: int = 2000,
+    ) -> tuple[
+        list[Chunk],
+        dict[int, dict[str, int]],
+        dict[str, int],
+        dict[str, float],
+        float,
+        dict[int, int],
+    ]:
         validate_chunk_size(max_chunk_size)
         try:
             chunks_tf, chunks = self.calculate_tf(max_chunk_size)
@@ -99,10 +120,10 @@ class Indexing:
         self,
         chunks: list[Chunk],
         user_query: str,
-        chunks_tf: dict,
-        chunks_idf: dict,
+        chunks_tf: dict[int, dict[str, int]],
+        chunks_idf: dict[str, float],
         avg_len: float,
-        chunks_len: dict
+        chunks_len: dict[int, int]
     ) -> dict[int, float]:
         """This function calculate the bm25 score for each chunk,
         and it returns a dict with chunk_id and bm25 score"""
@@ -181,11 +202,11 @@ class IndexerSaver:
     def save_index(
         self,
         chunks: list[Chunk],
-        chunks_tf: dict,
-        chunks_df: dict,
-        chunks_idf: dict,
+        chunks_tf: dict[int, dict[str, int]],
+        chunks_df: dict[str, int],
+        chunks_idf: dict[str, float],
         avg_len: float,
-        chunks_len: dict,
+        chunks_len: dict[int, int],
         processed_dir: Path = Path("data/processed")
     ) -> None:
         """(parents=True) means before creating target dir
@@ -226,7 +247,16 @@ class IndexerSaver:
         (processed_dir / "embeddings.npy").unlink(missing_ok=True)
         print("Ingestion complete! Indices saved under data/processed")
 
-    def load_index(self):
+    def load_index(
+        self,
+    ) -> tuple[
+        list[Chunk],
+        dict[int, dict[str, int]],
+        dict[str, int],
+        dict[str, float],
+        float,
+        dict[int, int],
+    ]:
         chunks_path = Path("data/processed/chunks.json")
         statistics_path = Path("data/processed/statistics.json")
 
@@ -250,9 +280,9 @@ class IndexerSaver:
             for chunk_id, words in statistics["chunks_tf"].items()
         }
 
-        chunks_df = statistics["chunks_df"]
-        chunks_idf = statistics["chunks_idf"]
-        avg_len = statistics["avg_len"]
+        chunks_df: dict[str, int] = statistics["chunks_df"]
+        chunks_idf: dict[str, float] = statistics["chunks_idf"]
+        avg_len: float = statistics["avg_len"]
 
         chunks_len = {
             int(chunk_id): length
@@ -275,7 +305,10 @@ class IndexerSaver:
 
         embeddings = np.load(embeddings_path)
 
-        return embeddings
+        return cast(
+            np.ndarray,
+            np.asarray(embeddings, dtype=np.float32),
+        )
 
     def save_embeddings(
         self,
@@ -293,10 +326,19 @@ class IndexerSaver:
 class Search:
     """cached property: Load once, reuse many times(uses cached value)"""
     @cached_property
-    def _index_data(self):
+    def _index_data(
+        self,
+    ) -> tuple[
+        list[Chunk],
+        dict[int, dict[str, int]],
+        dict[str, int],
+        dict[str, float],
+        float,
+        dict[int, int],
+    ]:
         return IndexerSaver().load_index()
 
-    def top_k(self, user_query: str, k: int):
+    def top_k(self, user_query: str, k: int) -> list[Chunk]:
         check_query(user_query)
         (
             chunks,
@@ -338,7 +380,7 @@ class Search:
         return top_chunks
 
 
-def index(max_chunk_size: int = 2000, k: int = 5):
+def index(max_chunk_size: int = 2000, k: int = 5) -> None:
     """Build and save the lexical index under data/processed."""
     validate_chunk_size(max_chunk_size)
     index_obj = Indexing()
@@ -368,7 +410,7 @@ def index(max_chunk_size: int = 2000, k: int = 5):
     )
 
 
-def index_semantic():
+def index_semantic() -> None:
     """Build semantic embeddings for the existing lexical index."""
     processed_dir = Path("data/processed")
     if (

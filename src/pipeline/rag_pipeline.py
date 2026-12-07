@@ -1,4 +1,5 @@
 import torch
+from typing import cast
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from src.chunking.chunk import Chunk
 from src.indexing.index import IndexerSaver, Search
@@ -14,7 +15,7 @@ from tqdm import tqdm
 
 
 class RagPipeline:
-    def __init__(self):
+    def __init__(self) -> None:
         self.search_obj = Search()
         self.model_name = "Qwen/Qwen3-0.6B"
 
@@ -29,11 +30,11 @@ class RagPipeline:
 
         self.model.eval()
 
-    def retrieve(self, query: str, k: int = 5):
+    def retrieve(self, query: str, k: int = 5) -> list[Chunk]:
         retrieved_chunks = self.search_obj.top_k(query, k)
         return retrieved_chunks
 
-    def build_context(self, retrieved_chunks) -> str:
+    def build_context(self, retrieved_chunks: list[Chunk]) -> str:
         context = "\n\n".join(
             chunk.content for chunk in retrieved_chunks
         )
@@ -57,11 +58,14 @@ class RagPipeline:
             }
         ]
 
-        prompt = self.tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
-            enable_thinking=False
+        prompt = cast(
+            str,
+            self.tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=False
+            ),
         )
 
         inputs = self.tokenizer(
@@ -76,9 +80,12 @@ class RagPipeline:
                 do_sample=False
             )
 
-        answer = self.tokenizer.decode(
-            outputs[0][inputs["input_ids"].shape[1]:],
-            skip_special_tokens=True
+        answer = cast(
+            str,
+            self.tokenizer.decode(
+                outputs[0][inputs["input_ids"].shape[1]:],
+                skip_special_tokens=True
+            ),
         )
 
         return answer.strip()
@@ -192,7 +199,7 @@ def answer_dataset(
     )
 
 
-def answer(query, k: int):
+def answer(query: str, k: int) -> str:
     check_query(query)
     # validate_k(k)
     rag = RagPipeline()

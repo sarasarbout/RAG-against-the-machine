@@ -121,7 +121,7 @@ class MarkdownChunker:
 
         return sections
 
-    def split_sections(self, sections: list[Section]):
+    def split_sections(self, sections: list[Section]) -> list[Section]:
         return sections
 
     def markdown_chunks(

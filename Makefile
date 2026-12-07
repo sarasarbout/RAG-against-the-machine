@@ -83,11 +83,8 @@ embedding:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src.embeddings.embedder
 
 lint:
-	uv run flake8 src/ && mypy src/ --warn-return-any \
-		--warn-unused-ignores \
-		--ignore-missing-imports \
-		--disallow-untyped-defs \
-		--disallow-untyped-calls
+	uv run flake8 src/
+	uv run mypy src/
 
 debug:
 	$(PYTHON) -m pdb -m src

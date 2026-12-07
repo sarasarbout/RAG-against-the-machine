@@ -1,4 +1,5 @@
 import numpy as np
+from typing import cast
 from sentence_transformers import SentenceTransformer
 from src.chunking.chunk import Chunk
 from pathlib import Path
@@ -30,7 +31,10 @@ class Embedder:
             normalize_embeddings=True,
         )
 
-        return np.asarray(embeddings, dtype=np.float32)
+        return cast(
+            np.ndarray,
+            np.asarray(embeddings, dtype=np.float32),
+        )
 
     def embed_query(self, query: str) -> np.ndarray:
 
@@ -46,7 +50,10 @@ class Embedder:
 
         # float32 uses less memory than float64
         # and is commonly used for machine learning calculations.
-        return np.asarray(embedding[0], dtype=np.float32)
+        return cast(
+            np.ndarray,
+            np.asarray(embedding[0], dtype=np.float32),
+        )
 
     def embed_chunks(self, chunks: list[Chunk]) -> np.ndarray:
 
