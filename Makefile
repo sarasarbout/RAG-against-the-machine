@@ -53,7 +53,7 @@ search_dataset: index
 
 install:
 	uv lock
-	uv sync --locked
+	uv sync
 
 run: answer_docs answer_code
 
@@ -70,6 +70,7 @@ clean:
 	rm -rf src/utils/__pycache__
 	rm -rf src/indexing/.index.py.swo src/indexing/index.py.save
 	rm -rf src/embeddings/__pycache__
+	.mypy_cache
 
 answer: index
 	@test -n "$(QUERY)" || { echo 'Usage: make answer QUERY="your question"'; exit 1; }
@@ -83,8 +84,11 @@ embedding:
 	HF_HOME=$(HF_HOME) $(PYTHON) -m src.embeddings.embedder
 
 lint:
-	uv run flake8 src/
-	uv run mypy src/
+	flake8 src/ && mypy src/ --warn-return-any \
+		--warn-unused-ignores \
+		--ignore-missing-imports \
+		--disallow-untyped-defs \
+		--check-untyped-defs 
 
 debug:
 	$(PYTHON) -m pdb -m src
